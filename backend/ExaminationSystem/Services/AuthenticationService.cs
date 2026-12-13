@@ -63,7 +63,7 @@ namespace ExaminationSystem.Services
                         ErrorCode.InstructorInvalidCredentials
                     );
 
-                var token = _tokenGenerator.CreateToken(instructor.ID, instructor.FullName, "Instructor");
+                var token = _tokenGenerator.CreateToken(instructor.ID, instructor.FullName, instructor.Role.ToString());
                 return new SuccessResponseViewModel<string>(token);
             }
 

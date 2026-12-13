@@ -11,6 +11,7 @@ namespace ExaminationSystem.Data
     /// </summary>
     public static class DevelopmentSeeder
     {
+        /// <summary>The same demo password in every project, so there is only one to remember.</summary>
         public const string DemoPassword = "Passw0rd!";
 
         public static async Task SeedAsync(Context context, IPasswordService passwordService)
@@ -20,18 +21,17 @@ namespace ExaminationSystem.Data
                 return;
             }
 
+            // Standard demo accounts shared by every project: admin, staff, student.
             var instructors = new[]
             {
-                new Instructor { FullName = "Mona Adel", Username = "mona.adel", Email = "mona.adel@example.com", PasswordHash = passwordService.Hash(DemoPassword), Role = Role.Instructor },
-                new Instructor { FullName = "Karim Fahmy", Username = "karim.fahmy", Email = "karim.fahmy@example.com", PasswordHash = passwordService.Hash(DemoPassword), Role = Role.Instructor }
+                new Instructor { FullName = "System Admin", Username = "admin", Email = "admin@example.com", PasswordHash = passwordService.Hash(DemoPassword), Role = Role.Admin },
+                new Instructor { FullName = "Mona Adel", Username = "staff", Email = "staff@example.com", PasswordHash = passwordService.Hash(DemoPassword), Role = Role.Instructor }
             };
             context.Instructors.AddRange(instructors);
 
             var students = new[]
             {
-                new Student { FullName = "Yara Hassan", Username = "yara.hassan", Email = "yara.hassan@example.com", PasswordHash = passwordService.Hash(DemoPassword), Role = Role.Student },
-                new Student { FullName = "Omar Nabil", Username = "omar.nabil", Email = "omar.nabil@example.com", PasswordHash = passwordService.Hash(DemoPassword), Role = Role.Student },
-                new Student { FullName = "Salma Fouad", Username = "salma.fouad", Email = "salma.fouad@example.com", PasswordHash = passwordService.Hash(DemoPassword), Role = Role.Student }
+                new Student { FullName = "Yara Hassan", Username = "student", Email = "student@example.com", PasswordHash = passwordService.Hash(DemoPassword), Role = Role.Student }
             };
             context.Students.AddRange(students);
             await context.SaveChangesAsync();
@@ -138,10 +138,8 @@ namespace ExaminationSystem.Data
             context.StudentCourses.AddRange(enrollments);
             await context.SaveChangesAsync();
 
-            // A second student has two exams waiting, so the take-an-exam flow can be tried immediately.
-            context.StudentExam.AddRange(
-                new StudentExam { StudentId = students[1].ID, ExamId = exams[1].ID },
-                new StudentExam { StudentId = students[1].ID, ExamId = exams[2].ID });
+            // A quiz still waiting, so the take-an-exam flow can be tried immediately.
+            context.StudentExam.Add(new StudentExam { StudentId = students[0].ID, ExamId = exams[2].ID });
             await context.SaveChangesAsync();
 
             // One student already took the first quiz, so the results screens have something to show.

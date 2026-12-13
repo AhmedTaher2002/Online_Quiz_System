@@ -61,7 +61,7 @@ export default function LoginPage() {
             <Input
               value={emailOrUsername}
               onChange={(event) => setEmailOrUsername(event.target.value)}
-              placeholder="mona.adel"
+              placeholder="staff"
               autoComplete="username"
               required
             />
@@ -87,11 +87,11 @@ export default function LoginPage() {
           </div>
 
           <div className="login-demo">
-            Demo accounts created by the development seed:
+            Demo accounts (created by the development seed):
             <br />
-            instructor <code>mona.adel</code> · student <code>yara.hassan</code>
+            admin <code>admin</code> · staff <code>staff</code> · student <code>student</code>
             <br />
-            password <code>Passw0rd!</code>
+            password <code>Passw0rd!</code> for all three
           </div>
         </form>
       </section>

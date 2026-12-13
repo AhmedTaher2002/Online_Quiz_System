@@ -96,7 +96,6 @@ namespace ExaminationSystem.Data
                 entity.HasMany(i => i.Questions)
                       .WithOne(q => q.Instructor)
                       .HasForeignKey(q => q.InstructorId).OnDelete(DeleteBehavior.NoAction);
-                entity.Property(i => i.Role).HasDefaultValue(Role.Instructor);
             });
             modelBuilder.Entity<Student>(entity => 
             {
@@ -109,7 +108,6 @@ namespace ExaminationSystem.Data
 
                 entity.HasIndex(u => u.Email).IsUnique();
                 entity.HasIndex(u => u.Username).IsUnique();
-                entity.Property(i => i.Role).HasDefaultValue(Role.Student);
                 entity.HasMany(s => s.StudentCourses)
                       .WithOne(sc => sc.Student)
                       .HasForeignKey(sc => sc.StudentId).OnDelete(DeleteBehavior.NoAction);

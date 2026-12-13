@@ -12,21 +12,35 @@ frontend/   React + TypeScript single page app (Vite) over the same API
 
 ## Demo accounts
 
-These are created by the development seed. Sign in with the username or the email, and the
-password shown here. Change or delete them before this ever runs anywhere public.
+Every project uses the same demo accounts, so there is only one set to remember. The
+development seed creates these; the password is the same for all of them.
 
-| Role | Username | Email | Password |
+| Role | Username | Password | Email |
 | --- | --- | --- | --- |
-| Instructor | `mona.adel` | `mona.adel@example.com` | `Passw0rd!` |
-| Instructor | `karim.fahmy` | `karim.fahmy@example.com` | `Passw0rd!` |
-| Student | `yara.hassan` | `yara.hassan@example.com` | `Passw0rd!` |
-| Student | `omar.nabil` | `omar.nabil@example.com` | `Passw0rd!` |
-| Student | `salma.fouad` | `salma.fouad@example.com` | `Passw0rd!` |
+| Admin | `admin` | `Passw0rd!` | `admin@example.com` |
+| Staff (instructor) | `staff` | `Passw0rd!` | `staff@example.com` |
+| Student | `student` | `Passw0rd!` | `student@example.com` |
 
-`yara.hassan` already has one graded quiz, so the results screens are not empty. `omar.nabil`
-has two exams waiting, so the take-an-exam flow can be tried straight away.
+Sign in with the username or the email. `admin` and `staff` can manage courses, exams,
+questions and people; `student` sees only his own courses and exams.
 
-Passwords are stored as hashes; the seed hashes these same values.
+The seed only runs in Development and only when the database is empty. `student` already has
+one graded quiz and one exam waiting, so the result and exam-taking screens are not empty.
+Passwords are stored as hashes; the seed hashes these same values. Change or delete these
+accounts before this ever runs anywhere public.
+
+## Screenshots
+
+| | |
+| --- | --- |
+| Sign in | ![Sign in](docs/screenshots/01-login.png) |
+| Dashboard | ![Dashboard](docs/screenshots/02-dashboard.png) |
+| Courses | ![Courses](docs/screenshots/03-courses.png) |
+| Exam and its questions | ![Exam](docs/screenshots/06-exam-detail.png) |
+| Question with its choices | ![Question](docs/screenshots/08-question-detail.png) |
+| Student: assigned exams | ![My exams](docs/screenshots/15-my-exams.png) |
+| Student: taking an exam | ![Take exam](docs/screenshots/16-take-exam.png) |
+| Phone layout | ![Phone](docs/screenshots/phone-dashboard.png) |
 
 ## Running it locally
 
