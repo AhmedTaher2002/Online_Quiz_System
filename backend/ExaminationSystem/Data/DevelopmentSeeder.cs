@@ -1,4 +1,4 @@
-using ExaminationSystem.Models;
+﻿using ExaminationSystem.Models;
 using ExaminationSystem.Models.Enums;
 using Microsoft.EntityFrameworkCore;
 
@@ -135,6 +135,12 @@ namespace ExaminationSystem.Data
             }
 
             context.StudentCourses.AddRange(enrollments);
+            await context.SaveChangesAsync();
+
+            // A second student has two exams waiting, so the take-an-exam flow can be tried immediately.
+            context.StudentExam.AddRange(
+                new StudentExam { StudentId = students[1].ID, ExamId = exams[1].ID },
+                new StudentExam { StudentId = students[1].ID, ExamId = exams[2].ID });
             await context.SaveChangesAsync();
 
             // One student already took the first quiz, so the results screens have something to show.

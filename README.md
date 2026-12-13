@@ -1,83 +1,130 @@
-# 🎓 Online Examination System – ASP.NET Core
+# Examination System
 
-A scalable **Online Examination System** built using **ASP.NET Core Web API**, **Entity Framework Core**, and **JWT Authentication**, following **Clean Architecture**, **Onion Architecture**, and **Vertical Slicing** principles.
+A course and exam platform: instructors build a question bank, assemble quizzes and finals, enroll
+students and grade submissions; students take their exams and review their answers.
 
-This project demonstrates real-world backend development practices including role-based authorization, complex relationships, and exam lifecycle management.
+Two deployables in one repository:
 
----
+```
+backend/    ASP.NET Core 8 Web API (EF Core, SQL Server in production, SQLite for local development)
+frontend/   React + TypeScript single page app (Vite) over the same API
+```
 
-## 🚀 Key Features
+## Running it locally
 
-### 🔐 Authentication & Authorization
-- JWT-based authentication
-- Login via **Email or Username**
-- Role-based access control (**Student / Instructor**)
+### Backend
 
-### 👨‍🎓 Student Capabilities
-- Enroll in courses
-- View assigned exams
-- Start timed exams
-- Submit answers
-- Automatic exam submission when time expires
-- View exam results and scores
+```bash
+cd backend/ExaminationSystem
+dotnet run
+```
 
-### 👨‍🏫 Instructor Capabilities
-- Create and manage courses
-- Create exams and questions
-- Assign exams to courses
-- Assign students to courses
-- View student answers and results
+In `Development` the API uses a local SQLite file (`backend/ExaminationSystem/App_Data/examination.db`),
+creates the schema on start and seeds demo data, so nothing else is needed. It listens on
+`http://localhost:5196` and serves Swagger at `/swagger`.
 
-### 🧠 Exam Management
-- Multiple-choice questions
-- Timed exams
-- Automatic grading
-- Final exam restriction (one attempt per student)
+Demo accounts created by the seed (password `Passw0rd!`):
 
----
+| Role | Username |
+| --- | --- |
+| Instructor | `mona.adel` |
+| Instructor | `karim.fahmy` |
+| Student | `yara.hassan` |
+| Student | `omar.nabil` |
+| Student | `salma.fouad` |
 
-## 🏗 Architecture & Design
+The seed only ever runs in Development and only when the database is empty.
 
-- N-Teir Architecture
-- Repository Pattern
-- Service Layer abstraction
-- AutoMapper for DTO ↔ ViewModel mapping
-- Unified API response structure
+### Frontend
 
----
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
-## 🛠 Tech Stack
+The dev server runs on `http://localhost:5173` and proxies `/api` to `http://localhost:5196`.
+Point it at another API with `VITE_API_URL` (absolute URL) or `VITE_API_PROXY` (dev proxy target).
 
-- ASP.NET Core Web API
-- Entity Framework Core (Code First)
-- SQL Server
-- JWT Authentication
-- AutoMapper
-- Swagger (OpenAPI)
-- LINQ & Asynchronous Programming
+### Tests
 
----
+```bash
+cd backend/ExaminationSystem.Tests
+dotnet test
+```
 
-## 🗄 Database Design
+47 tests run against a real SQLite database, so the EF queries and the mapping run for real.
 
-- Table-Per-Type (TPT) inheritance
-- `User` base entity
-- `Student` and `Instructor` derived entities
-- Soft delete strategy
-- Many-to-many relationships:
-  - Student ↔ Course
-  - Student ↔ Exam
+## Configuration
 
----
+| Setting | Where | Notes |
+| --- | --- | --- |
+| `ConnectionStrings:DefaultConnection` | `appsettings.json`, `ConnectionStrings__DefaultConnection` | SQL Server connection string |
+| `Database:Provider` | `appsettings.json` / `appsettings.Development.json` | `SqlServer` (default) or `Sqlite` |
+| `Database:SqlitePath` | development only | Where the local database file lives |
+| `JWT:Key` | environment variable `JWT__Key` | **Never commit it.** Outside Development the API refuses to start without it; in Development a random key is generated per process |
+| `JWT:Issuer`, `JWT:Audience`, `JWT:DurationInMinutes` | `appsettings.json` | Token issuer, audience and lifetime |
+| `Cors:AllowedOrigins` | `appsettings.json` / development | Origins allowed to call the API from a browser |
 
-## 📄 API Response Format
+The signing key that used to be hardcoded in this repository is public and must be treated as
+compromised: it is no longer used anywhere, and any token signed with it is rejected.
 
-All endpoints return a standardized response:
+## API
+
+Every response uses the same envelope:
 
 ```json
-{
-  "isSuccess": true,
-  "data": {},
-  "message": null,
-  "errorCode": null
-}
+{ "data": ..., "isSuccess": true, "isError": 0, "message": "" }
+```
+
+`isError` carries a domain error code (`Models/Enums/ErrorCode.cs`) and `message` explains it.
+A "nothing found" result is `isSuccess: false` with a not-found code, which the frontend renders
+as an empty list.
+
+| Area | Routes |
+| --- | --- |
+| Auth | `POST /api/auth/login` |
+| Courses | `GET /api/Course/Courses`, `GET /api/Course/GetByID/{id}`, `GET /api/Course/filter`, `POST /api/Course`, `PUT /api/Course/Update{id}`, `DELETE /api/Course/{id}`, `GET /api/Course/{id}/students`, `GET /api/Course/{id}/exams`, `POST /api/Course/{id}/AssignInstructor/{instructorId}`, `POST /api/Course/{id}/AssignExam/{examId}` |
+| Exams | `GET /api/Exam`, `GET /api/Exam/{id}`, `GET /api/Exam/filter`, `POST /api/Exam`, `PUT /api/Exam/{id}`, `DELETE /api/Exam/{id}`, `GET /api/Exam/{id}/questions`, `POST /api/Exam/assign-question`, `POST /api/Exam/{id}/evaluate` |
+| Questions | `GET /api/Question`, `GET /api/Question/{id}`, `GET /api/Question/filter`, `POST /api/Question`, `PUT /api/Question/{id}`, `DELETE /api/Question/{id}`, `GET /api/Question/instructor/{id}`, `GET /api/Question/level/{level}` |
+| Choices | `GET /api/Choice`, `GET /api/Choice/{id}`, `GET /api/Choice/question/{questionId}`, `POST /api/Choice`, `PUT /api/Choice/{id}`, `DELETE /api/Choice/{id}` |
+| Students | `GET /api/Student`, `GET /api/Student/{id}`, `GET /api/Student/filter`, `POST /api/Student`, `PUT /api/Student/{id}`, `DELETE /api/Student/{id}`, `POST /api/Student/enroll`, `DELETE /api/Student/course/remove`, `GET /api/Student/{id}/courses`, `GET /api/Student/{id}/exams`, `POST /api/Student/exam/start`, `POST /api/Student/exam/submit` |
+| Instructors | `GET /api/Instructor/Instructors`, `GET /api/Instructor/{id}`, `GET /api/Instructor/filter`, `POST /api/Instructor`, `PUT /api/Instructor/{id}`, `DELETE /api/Instructor/{id}`, `GET /api/Instructor/{id}/courses`, `GET /api/Instructor/course/{id}/students`, `GET /api/Instructor/{id}/questions`, `GET /api/Instructor/exam/{id}/questions`, `POST /api/Instructor/student/answers`, `POST /api/Instructor/assign/student`, `POST /api/Instructor/assign/exam`, `POST /api/Instructor/assign/exam/student`, `POST /api/Instructor/assign/question`, `DELETE /api/Instructor/remove/question` |
+
+## Backend structure
+
+```
+backend/ExaminationSystem/
+  Controllers/     HTTP endpoints, one per resource; thin, they delegate to services
+  Services/        Use cases, validation and the response envelope
+  Repositories/    EF Core queries, one per aggregate, over a shared DbContext
+  Models/          Entities and domain enums
+  DTOs/            Service-level contracts
+  ViewModels/      Request and response shapes exposed by the API
+  Data/            DbContext, development seeder
+  Filters/         Error handler and the per-request transaction
+  Helper/          AutoMapper profile, JWT options and token generator
+```
+
+Dependencies point one way: controller -> service -> repository -> `DbContext`. Everything is
+resolved through the DI container, so a service can be tested with a database of its own and the
+request transaction actually spans the repositories that write.
+
+## Frontend structure
+
+```
+frontend/src/
+  api/         typed client, one function per endpoint, and the response envelope handling
+  auth/        session context, JWT decoding, sign in and sign out
+  components/  layout, table, modal, form and feedback primitives
+  pages/       login, dashboard, courses, exams, questions, students, instructors, exam taking
+```
+
+## Notes
+
+- Authorization: the API issues and validates JWT tokens, but the endpoints are not decorated with
+  `[Authorize]` yet, so any caller can read the API. Adding role rules is the next security step and
+  changes who can call what, so it is left as an explicit decision.
+- Migrations still target SQL Server; the SQLite path exists for development and tests only.
+- Passwords are stored and compared as plain text, as in the original project. Hashing them is a
+  behavioural change for existing accounts and is left for a separate step.

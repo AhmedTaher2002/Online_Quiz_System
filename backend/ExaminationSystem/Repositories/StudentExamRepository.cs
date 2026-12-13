@@ -83,8 +83,12 @@ namespace ExaminationSystem.Repositories
 
         public bool HasFinalExam(int studentId)
         {
-            var res= _context.StudentExam.Include(se => se.Exam)
-                .Any(se => se.StudentId == studentId && se.Exam.Type == Models.Enums.ExamType.Final && !se.IsDeleted);
+            // Only a submitted final exam counts as taken; an assigned but unstarted one must stay startable.
+            var res = _context.StudentExam.Include(se => se.Exam)
+                .Any(se => se.StudentId == studentId
+                           && se.Exam.Type == Models.Enums.ExamType.Final
+                           && se.IsSubmitted
+                           && !se.IsDeleted);
             return res;
         }
 
