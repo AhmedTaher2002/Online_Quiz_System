@@ -1,25 +1,28 @@
 :root {
-  --bg: #f4f6fb;
+  /* Shared identity, taken from the ERP and pharmacy systems: navy #1e4e8c, gold #c58a1a,
+     Tajawal type, soft grey canvas, white cards, 16px corners. */
+  --bg: #eef1f6;
   --surface: #ffffff;
-  --surface-muted: #f8f9fd;
-  --ink: #12182b;
-  --ink-soft: #4a536b;
-  --muted: #7b839a;
-  --border: #e4e7f0;
-  --brand: #4f46e5;
-  --brand-dark: #3f37c9;
-  --brand-soft: #eef0ff;
-  --ok: #0f8a5f;
-  --ok-soft: #e6f6ef;
+  --surface-muted: #f6f8fb;
+  --ink: #1b2a40;
+  --ink-soft: #35435c;
+  --muted: #54607a;
+  --border: #e2e7f0;
+  --brand: #1e4e8c;
+  --brand-dark: #194073;
+  --brand-soft: #e8eefa;
+  --gold: #c58a1a;
+  --ok: #0f7a52;
+  --ok-soft: #e7f7ee;
   --warn: #b45309;
-  --warn-soft: #fdf3e3;
-  --danger: #c62828;
+  --warn-soft: #fff4e5;
+  --danger: #be3446;
   --danger-soft: #fdeaea;
-  --sidebar: #0f172a;
-  --sidebar-soft: #1c2740;
-  --radius: 14px;
-  --shadow: 0 1px 2px rgba(18, 24, 43, 0.06), 0 12px 28px -18px rgba(18, 24, 43, 0.35);
-  --font: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --sidebar: #172f49;
+  --sidebar-soft: #1f3d5e;
+  --radius: 16px;
+  --shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 4px 14px -4px rgba(15, 23, 42, 0.12);
+  --font: "Tajawal", "Cairo", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 * {
@@ -84,7 +87,7 @@ h3 {
   width: 38px;
   height: 38px;
   border-radius: 11px;
-  background: linear-gradient(140deg, #6366f1, #4338ca);
+  background: linear-gradient(135deg, #2e63a8, #1e4e8c 60%, #143358);
   color: #fff;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -138,9 +141,9 @@ h3 {
 }
 
 .nav-item.active {
-  background: linear-gradient(120deg, rgba(99, 102, 241, 0.28), rgba(99, 102, 241, 0.08));
+  background: linear-gradient(120deg, rgba(46, 99, 168, 0.35), rgba(30, 78, 140, 0.12));
   color: #fff;
-  box-shadow: inset 0 0 0 1px rgba(129, 140, 248, 0.35);
+  box-shadow: inset 0 0 0 1px rgba(197, 138, 26, 0.35);
 }
 
 .nav-icon {
@@ -171,8 +174,8 @@ h3 {
   margin-top: 6px;
   padding: 2px 9px;
   border-radius: 999px;
-  background: rgba(129, 140, 248, 0.18);
-  color: #c7d2fe;
+  background: rgba(197, 138, 26, 0.18);
+  color: #f0d59b;
   font-size: 11px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -437,7 +440,7 @@ tbody tr:hover {
 .btn-primary {
   background: var(--brand);
   color: #fff;
-  box-shadow: 0 8px 18px -12px rgba(79, 70, 229, 0.9);
+  box-shadow: 0 8px 18px -12px rgba(30, 78, 140, 0.85);
 }
 
 .btn-primary:hover {
@@ -461,7 +464,7 @@ tbody tr:hover {
 }
 
 .btn-subtle:hover {
-  background: #e4e7ff;
+  background: #dbe6f7;
 }
 
 .btn-danger {
@@ -540,7 +543,7 @@ tbody tr:hover {
 .input:focus {
   outline: none;
   border-color: var(--brand);
-  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+  box-shadow: 0 0 0 3px rgba(30, 78, 140, 0.18);
 }
 
 .textarea {
@@ -753,7 +756,7 @@ tbody tr:hover {
 }
 
 .login-aside {
-  background: radial-gradient(circle at 20% 20%, #312e81, #0f172a 62%);
+  background: radial-gradient(circle at 20% 20%, #2e63a8, #143358 55%, #0f2438 100%);
   color: #e2e8f0;
   padding: 56px;
   display: flex;
@@ -780,13 +783,13 @@ tbody tr:hover {
   padding: 0;
   margin: 0;
   list-style: none;
-  color: #cbd5e1;
+  color: #cbd7e6;
   font-size: 14px;
 }
 
 .login-points li::before {
   content: "✓";
-  color: #a5b4fc;
+  color: #f0d59b;
   margin-right: 10px;
 }
 
