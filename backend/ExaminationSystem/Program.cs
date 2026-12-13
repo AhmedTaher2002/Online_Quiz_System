@@ -116,7 +116,9 @@ namespace ExaminationSystem
                 app.UseSwaggerUI();
             }
 
-            if (useSqlite)
+            // Development only: create the local schema and the demo accounts. A Production start
+            // never creates demo users, and no default admin password exists in configuration.
+            if (app.Environment.IsDevelopment() && useSqlite)
             {
                 using var scope = app.Services.CreateScope();
                 var context = scope.ServiceProvider.GetRequiredService<Context>();

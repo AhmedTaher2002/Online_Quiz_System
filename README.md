@@ -1,4 +1,4 @@
-# Examination System
+﻿# Examination System
 
 A course and exam platform: instructors build a question bank, assemble quizzes and finals, enroll
 students and grade submissions; students take their exams and review their answers.
@@ -24,7 +24,10 @@ development seed creates these; the password is the same for all of them.
 Sign in with the username or the email. `admin` and `staff` can manage courses, exams,
 questions and people; `student` sees only his own courses and exams.
 
-The seed only runs in Development and only when the database is empty. `student` already has
+Seeding is development only: it runs when `ASPNETCORE_ENVIRONMENT=Development` and the
+database is empty, and it never runs on a Production start. A Production deployment has no
+demo accounts, and no default admin password exists in configuration; the API also refuses to
+start outside Development unless `JWT__Key` is set. `student` already has
 one graded quiz and one exam waiting, so the result and exam-taking screens are not empty.
 Passwords are stored as hashes; the seed hashes these same values. Change or delete these
 accounts before this ever runs anywhere public.
