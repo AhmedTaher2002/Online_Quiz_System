@@ -10,6 +10,24 @@ backend/    ASP.NET Core 8 Web API (EF Core, SQL Server in production, SQLite fo
 frontend/   React + TypeScript single page app (Vite) over the same API
 ```
 
+## Demo accounts
+
+These are created by the development seed. Sign in with the username or the email, and the
+password shown here. Change or delete them before this ever runs anywhere public.
+
+| Role | Username | Email | Password |
+| --- | --- | --- | --- |
+| Instructor | `mona.adel` | `mona.adel@example.com` | `Passw0rd!` |
+| Instructor | `karim.fahmy` | `karim.fahmy@example.com` | `Passw0rd!` |
+| Student | `yara.hassan` | `yara.hassan@example.com` | `Passw0rd!` |
+| Student | `omar.nabil` | `omar.nabil@example.com` | `Passw0rd!` |
+| Student | `salma.fouad` | `salma.fouad@example.com` | `Passw0rd!` |
+
+`yara.hassan` already has one graded quiz, so the results screens are not empty. `omar.nabil`
+has two exams waiting, so the take-an-exam flow can be tried straight away.
+
+Passwords are stored as hashes; the seed hashes these same values.
+
 ## Running it locally
 
 ### Backend
@@ -23,17 +41,8 @@ In `Development` the API uses a local SQLite file (`backend/ExaminationSystem/Ap
 creates the schema on start and seeds demo data, so nothing else is needed. It listens on
 `http://localhost:5196` and serves Swagger at `/swagger`.
 
-Demo accounts created by the seed (password `Passw0rd!`):
-
-| Role | Username |
-| --- | --- |
-| Instructor | `mona.adel` |
-| Instructor | `karim.fahmy` |
-| Student | `yara.hassan` |
-| Student | `omar.nabil` |
-| Student | `salma.fouad` |
-
-The seed only ever runs in Development and only when the database is empty.
+The seed only ever runs in Development and only when the database is empty. The accounts it
+creates are listed under [Demo accounts](#demo-accounts).
 
 ### Frontend
 
