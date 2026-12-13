@@ -6,6 +6,7 @@ using ExaminationSystem.DTOs.Other;
 using ExaminationSystem.DTOs.Student;
 using ExaminationSystem.Models;
 using ExaminationSystem.Models.Enums;
+using ExaminationSystem.Helper;
 using ExaminationSystem.Repositories;
 using ExaminationSystem.ViewModels.Response;
 using Microsoft.EntityFrameworkCore;
@@ -24,12 +25,14 @@ namespace ExaminationSystem.Services
         private readonly StudentAnswerRepository _studentAnswerRepository;
         private readonly ChoiceRepository _choiceRepository;
         private readonly CourseRepository _courseRepository;
+        private readonly IPasswordService _passwordService;
         private readonly IMapper _mapper;
         #endregion
 
         #region Constructor
-        public StudentService(IMapper mapper, StudentRepository studentRepository, StudentCourseRepository studentCourseRepository, StudentExamRepository studentExamRepository, StudentAnswerRepository studentAnswerRepository, ExamQuestionRepository examQuestionRepository, ChoiceRepository choiceRepository, CourseRepository courseRepository)
+        public StudentService(IMapper mapper, StudentRepository studentRepository, StudentCourseRepository studentCourseRepository, StudentExamRepository studentExamRepository, StudentAnswerRepository studentAnswerRepository, ExamQuestionRepository examQuestionRepository, ChoiceRepository choiceRepository, CourseRepository courseRepository, IPasswordService passwordService)
         {
+            _passwordService = passwordService;
             _mapper = mapper;
             _studentRepository = studentRepository;
             _studentCourseRepository = studentCourseRepository;
@@ -83,6 +86,7 @@ namespace ExaminationSystem.Services
                 return new FailResponseViewModel<bool>("Email already exists", ErrorCode.InvalidStudentEmail);
 
             var student = _mapper.Map<Student>(dto);
+            student.PasswordHash = _passwordService.Hash(dto.PasswordHash);
             await _studentRepository.AddAsync(student);
 
             return (student != null)
@@ -119,7 +123,7 @@ namespace ExaminationSystem.Services
             }
 
             if (!string.IsNullOrWhiteSpace(dto.PasswordHash) && dto.PasswordHash != "string")
-                student.PasswordHash = dto.PasswordHash;
+                student.PasswordHash = _passwordService.Hash(dto.PasswordHash);
 
             student.UpdatedDate = DateTime.Now;
             await _studentRepository.UpdateAsync(student);

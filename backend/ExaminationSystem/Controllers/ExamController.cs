@@ -7,11 +7,13 @@ using ExaminationSystem.ViewModels.Exam;
 using ExaminationSystem.ViewModels.Other;
 using ExaminationSystem.ViewModels.Question;
 using ExaminationSystem.ViewModels.Response;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ExaminationSystem.Controllers
 {
     [ApiController]
+    [Authorize]
     [Route("api/[controller]")]
     public class ExamController : BaseController
     {
@@ -43,6 +45,7 @@ namespace ExaminationSystem.Controllers
             return HandleResult<IEnumerable<GetAllExamsDTO>, IEnumerable<GetAllExamsViewModel>>(result);
         }
 
+        [Authorize(Roles = "Instructor,Admin")]
         [HttpPost]
         public async Task<ResponseViewModel<bool>> Create([FromBody] CreateExamViewModel vm)
         {
@@ -50,6 +53,7 @@ namespace ExaminationSystem.Controllers
             return HandleResult<bool,bool>(result);
         }
 
+        [Authorize(Roles = "Instructor,Admin")]
         [HttpPut("{id}")]
         public async Task<ResponseViewModel<bool>> Update(int id, [FromBody] UpdateExamViewModel vm)
         {
@@ -57,6 +61,7 @@ namespace ExaminationSystem.Controllers
             return HandleResult<bool, bool>(result);
         }
 
+        [Authorize(Roles = "Instructor,Admin")]
         [HttpDelete("{id}")]
         public async Task<ResponseViewModel<bool>> SoftDelete(int id)
         {
@@ -71,6 +76,7 @@ namespace ExaminationSystem.Controllers
             return HandleResult<IEnumerable<GetAllQuestionsDTO>, IEnumerable<GetAllQuestionsViewModel>>(result);
         }
 
+        [Authorize(Roles = "Instructor,Admin")]
         [HttpPost("assign-question")]
         public async Task<ResponseViewModel<bool>> AssignQuestion([FromBody] ExamQuestionViewModel vm)
         {
@@ -78,6 +84,7 @@ namespace ExaminationSystem.Controllers
             return HandleResult<bool, bool>(result);
         }
 
+        [Authorize(Roles = "Instructor,Admin")]
         [HttpPost("{examId}/evaluate")]
         public async Task<ResponseViewModel<bool>> EvaluateAllExams(int examId)
         {

@@ -8,12 +8,14 @@ using ExaminationSystem.ViewModels.Exam;
 using ExaminationSystem.ViewModels.Other;
 using ExaminationSystem.ViewModels.Response;
 using ExaminationSystem.ViewModels.Student;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Collections.Generic;
 
 namespace ExaminationSystem.Controllers
 {
     [ApiController]
+    [Authorize]
     [Route("api/[controller]")]
     public class StudentController : BaseController
     {
@@ -24,6 +26,7 @@ namespace ExaminationSystem.Controllers
             _studentService = studentService;
         }
 
+        [Authorize(Roles = "Instructor,Admin")]
         [HttpGet]
         public async Task<ResponseViewModel<IEnumerable<GetAllStudentsViewModel>>> GetAll()
         {
@@ -32,12 +35,18 @@ namespace ExaminationSystem.Controllers
         }
 
         [HttpGet("{id}")]
-        public async Task<ResponseViewModel<GetStudentByIdViewModel>> GetByID(int id)
+        public async Task<ActionResult<ResponseViewModel<GetStudentByIdViewModel>>> GetByID(int id)
         {
+            if (!CanAccessStudent(id))
+            {
+                return Forbid();
+            }
+
             var result = await _studentService.GetByID(id);
             return HandleResult<GetStudentByIdDTO, GetStudentByIdViewModel>(result);
         }
 
+        [Authorize(Roles = "Instructor,Admin")]
         [HttpGet("filter")]
         public async Task<ResponseViewModel<IEnumerable<GetAllStudentsViewModel>>> Get(int? id, string? name, string? email)
         {
@@ -45,6 +54,7 @@ namespace ExaminationSystem.Controllers
             return HandleResult<IEnumerable<GetAllStudentsDTO>, IEnumerable<GetAllStudentsViewModel>>(result);
         }
 
+        [Authorize(Roles = "Instructor,Admin")]
         [HttpPost]
         public async Task<ResponseViewModel<bool>> Create([FromBody] CreateStudentDTO dto)
         {
@@ -52,6 +62,7 @@ namespace ExaminationSystem.Controllers
             return HandleResult<bool,bool>(result);
         }
 
+        [Authorize(Roles = "Instructor,Admin")]
         [HttpPut("{id}")]
         public async Task<ResponseViewModel<bool>> Update(int id, [FromBody] UpdateStudentDTO dto)
         {
@@ -59,6 +70,7 @@ namespace ExaminationSystem.Controllers
             return HandleResult<bool,bool>(result);
         }
 
+        [Authorize(Roles = "Instructor,Admin")]
         [HttpDelete("{id}")]
         public async Task<ResponseViewModel<bool>> SoftDelete(int id)
         {
@@ -66,6 +78,7 @@ namespace ExaminationSystem.Controllers
             return HandleResult<bool,bool>(result);
         }
 
+        [Authorize(Roles = "Instructor,Admin")]
         [HttpPost("enroll")]
         public async Task<ResponseViewModel<bool>> EnrollInCourse([FromBody] StudentCourseViewModel vm)
         {
@@ -74,26 +87,42 @@ namespace ExaminationSystem.Controllers
         }
 
         [HttpPost("exam/start")]
-        public async Task<ResponseViewModel<bool>> StartExam([FromBody] StudentExamViewModel vm)
+        public async Task<ActionResult<ResponseViewModel<bool>>> StartExam([FromBody] StudentExamViewModel vm)
         {
+            if (!CanAccessStudent(vm.StudentId))
+            {
+                return Forbid();
+            }
+
             var result = await _studentService.StartExam(_mapper.Map<StudentExamDTO>(vm));
             return HandleResult<bool, bool>(result);
         }
 
         [HttpPost("exam/submit")]
-        public async Task<ResponseViewModel<bool>> SubmitAnswers([FromBody] List<StudentAnswerViewModel> answers)
+        public async Task<ActionResult<ResponseViewModel<bool>>> SubmitAnswers([FromBody] List<StudentAnswerViewModel> answers)
         {
+            if (answers.Any(answer => !CanAccessStudent(answer.StudentId)))
+            {
+                return Forbid();
+            }
+
             var result = await _studentService.SubmitAnswers(_mapper.Map<List<StudentAnswerDTO>>(answers));
             return HandleResult<bool, bool>(result);
         }
 
         [HttpGet("{studentId}/courses")]
-        public async Task<ResponseViewModel<IEnumerable<GetAllCoursesViewModel>>> GetCoursesForStudent(int studentId)
+        public async Task<ActionResult<ResponseViewModel<IEnumerable<GetAllCoursesViewModel>>>> GetCoursesForStudent(int studentId)
         {
+            if (!CanAccessStudent(studentId))
+            {
+                return Forbid();
+            }
+
             var result = await _studentService.GetCoursesForStudent(studentId);
             return HandleResult<IEnumerable<GetAllCoursesDTO>,IEnumerable<GetAllCoursesViewModel>>(result);
         }
 
+        [Authorize(Roles = "Instructor,Admin")]
         [HttpDelete("course/remove")]
         public async Task<ResponseViewModel<bool>> SoftDeleteStudentFromCourse([FromBody] StudentCourseViewModel vm)
         {
@@ -102,8 +131,13 @@ namespace ExaminationSystem.Controllers
         }
 
         [HttpGet("{studentId}/exams")]
-        public async Task<ResponseViewModel<IEnumerable<GetExamsForStudentViewModel>>> GetExamsForStudent(int studentId)
+        public async Task<ActionResult<ResponseViewModel<IEnumerable<GetExamsForStudentViewModel>>>> GetExamsForStudent(int studentId)
         {
+            if (!CanAccessStudent(studentId))
+            {
+                return Forbid();
+            }
+
             var result = await _studentService.GetExamsForStudent(studentId);
             return HandleResult<IEnumerable<GetExamsForStudentDTO>, IEnumerable<GetExamsForStudentViewModel>>(result);
         }

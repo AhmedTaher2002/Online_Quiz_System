@@ -1,4 +1,5 @@
-﻿using ExaminationSystem.Models;
+﻿using ExaminationSystem.Helper;
+using ExaminationSystem.Models;
 using ExaminationSystem.Models.Enums;
 using Microsoft.EntityFrameworkCore;
 
@@ -12,7 +13,7 @@ namespace ExaminationSystem.Data
     {
         public const string DemoPassword = "Passw0rd!";
 
-        public static async Task SeedAsync(Context context)
+        public static async Task SeedAsync(Context context, IPasswordService passwordService)
         {
             if (await context.Courses.AnyAsync())
             {
@@ -21,16 +22,16 @@ namespace ExaminationSystem.Data
 
             var instructors = new[]
             {
-                new Instructor { FullName = "Mona Adel", Username = "mona.adel", Email = "mona.adel@example.com", PasswordHash = DemoPassword, Role = Role.Instructor },
-                new Instructor { FullName = "Karim Fahmy", Username = "karim.fahmy", Email = "karim.fahmy@example.com", PasswordHash = DemoPassword, Role = Role.Instructor }
+                new Instructor { FullName = "Mona Adel", Username = "mona.adel", Email = "mona.adel@example.com", PasswordHash = passwordService.Hash(DemoPassword), Role = Role.Instructor },
+                new Instructor { FullName = "Karim Fahmy", Username = "karim.fahmy", Email = "karim.fahmy@example.com", PasswordHash = passwordService.Hash(DemoPassword), Role = Role.Instructor }
             };
             context.Instructors.AddRange(instructors);
 
             var students = new[]
             {
-                new Student { FullName = "Yara Hassan", Username = "yara.hassan", Email = "yara.hassan@example.com", PasswordHash = DemoPassword, Role = Role.Student },
-                new Student { FullName = "Omar Nabil", Username = "omar.nabil", Email = "omar.nabil@example.com", PasswordHash = DemoPassword, Role = Role.Student },
-                new Student { FullName = "Salma Fouad", Username = "salma.fouad", Email = "salma.fouad@example.com", PasswordHash = DemoPassword, Role = Role.Student }
+                new Student { FullName = "Yara Hassan", Username = "yara.hassan", Email = "yara.hassan@example.com", PasswordHash = passwordService.Hash(DemoPassword), Role = Role.Student },
+                new Student { FullName = "Omar Nabil", Username = "omar.nabil", Email = "omar.nabil@example.com", PasswordHash = passwordService.Hash(DemoPassword), Role = Role.Student },
+                new Student { FullName = "Salma Fouad", Username = "salma.fouad", Email = "salma.fouad@example.com", PasswordHash = passwordService.Hash(DemoPassword), Role = Role.Student }
             };
             context.Students.AddRange(students);
             await context.SaveChangesAsync();

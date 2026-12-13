@@ -19,7 +19,28 @@ namespace ExaminationSystem.Tests.Services
                 new StudentAnswerRepository(database.Context),
                 new ExamQuestionRepository(database.Context),
                 new ChoiceRepository(database.Context),
-                new CourseRepository(database.Context));
+                new CourseRepository(database.Context),
+                database.PasswordService);
+        }
+
+        [Fact]
+        public async Task Create_stores_a_hash_instead_of_the_password()
+        {
+            using var database = new TestDatabase();
+            var service = CreateService(database);
+
+            var result = await service.Create(new ExaminationSystem.DTOs.Student.CreateStudentDTO
+            {
+                Name = "Nour Adel",
+                Email = "nour@example.com",
+                Username = "nour.adel",
+                PasswordHash = "Secret123!"
+            });
+
+            Assert.True(result.IsSuccess);
+            var stored = database.Context.Students.Single(student => student.Username == "nour.adel");
+            Assert.NotEqual("Secret123!", stored.PasswordHash);
+            Assert.True(database.PasswordService.Verify(stored.PasswordHash, "Secret123!"));
         }
 
         [Fact]

@@ -1,4 +1,4 @@
-using ExaminationSystem.Data;
+﻿using ExaminationSystem.Data;
 using ExaminationSystem.Filters;
 using ExaminationSystem.Helper;
 using ExaminationSystem.Repositories;
@@ -81,6 +81,7 @@ namespace ExaminationSystem
 
             builder.Services.AddSingleton(jwtOptions);
             builder.Services.AddSingleton<ITokenGenerator, JwtTokenGenerator>();
+            builder.Services.AddSingleton<IPasswordService, PasswordService>();
 
             var signingKey = new SymmetricSecurityKey(Encoding.ASCII.GetBytes(jwtOptions.Key));
             builder.Services
@@ -120,7 +121,8 @@ namespace ExaminationSystem
                 using var scope = app.Services.CreateScope();
                 var context = scope.ServiceProvider.GetRequiredService<Context>();
                 await context.Database.EnsureCreatedAsync();
-                await DevelopmentSeeder.SeedAsync(context);
+                var passwordService = scope.ServiceProvider.GetRequiredService<IPasswordService>();
+                await DevelopmentSeeder.SeedAsync(context, passwordService);
             }
 
             app.UseCors("frontend");

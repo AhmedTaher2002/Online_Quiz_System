@@ -3,11 +3,13 @@ using ExaminationSystem.DTOs.Choice;
 using ExaminationSystem.Services;
 using ExaminationSystem.ViewModels.Choice;
 using ExaminationSystem.ViewModels.Response;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ExaminationSystem.Controllers
 {
     [ApiController]
+    [Authorize(Roles = "Instructor,Admin")]
     [Route("api/[controller]")]
     public class ChoiceController : BaseController
     {
@@ -32,6 +34,7 @@ namespace ExaminationSystem.Controllers
             return HandleResult<GetChoiceByIdDTO,GetChoiceByIdViewModel> (result);
         }
 
+        [Authorize(Roles = "Instructor,Admin")]
         [HttpPost]
         public async Task<ResponseViewModel<bool>> Create([FromBody] CreateChoiceDTO dto)
         {
@@ -39,6 +42,7 @@ namespace ExaminationSystem.Controllers
             return HandleResult<bool,bool>(result);
         }
 
+        [Authorize(Roles = "Instructor,Admin")]
         [HttpPut("{id}")]
         public async Task<ResponseViewModel<bool>> Update(int id, [FromBody] UpdateChoiceDTO dto)
         {
@@ -46,6 +50,7 @@ namespace ExaminationSystem.Controllers
             return HandleResult<bool, bool>(result);
         }
 
+        [Authorize(Roles = "Instructor,Admin")]
         [HttpDelete("{id}")]
         public async Task<ResponseViewModel<bool>> SoftDelete(int id)
         {

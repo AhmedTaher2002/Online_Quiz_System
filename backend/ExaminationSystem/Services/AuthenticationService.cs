@@ -1,5 +1,6 @@
 ﻿using ExaminationSystem.DTOs.Auth;
 using ExaminationSystem.Helper;
+using ExaminationSystem.Models;
 using ExaminationSystem.Models.Enums;
 using ExaminationSystem.Repositories;
 using ExaminationSystem.ViewModels.Response;
@@ -14,15 +15,18 @@ namespace ExaminationSystem.Services
         private readonly StudentRepository _studentRepository;
         private readonly InstructorRepository _instructorRepository;
         private readonly ITokenGenerator _tokenGenerator;
+        private readonly IPasswordService _passwordService;
 
         public AuthenticationService(
             StudentRepository studentRepository,
             InstructorRepository instructorRepository,
-            ITokenGenerator tokenGenerator)
+            ITokenGenerator tokenGenerator,
+            IPasswordService passwordService)
         {
             _studentRepository = studentRepository;
             _instructorRepository = instructorRepository;
             _tokenGenerator = tokenGenerator;
+            _passwordService = passwordService;
         }
 
         #endregion
@@ -39,7 +43,7 @@ namespace ExaminationSystem.Services
 
             if (student != null)
             {
-                if (student.PasswordHash != dto.Password)
+                if (!await VerifyStudentPasswordAsync(student, dto.Password))
                     return new FailResponseViewModel<string>("Invalid email/username or password for student.",ErrorCode.StudentInvalidCredentials);
 
                 var token = _tokenGenerator.CreateToken(student.ID, student.FullName, student.Role.ToString());
@@ -53,7 +57,7 @@ namespace ExaminationSystem.Services
 
             if (instructor != null)
             {
-                if (instructor.PasswordHash != dto.Password)
+                if (!await VerifyInstructorPasswordAsync(instructor, dto.Password))
                     return new FailResponseViewModel<string>(
                         "Invalid email/username or password for instructor.",
                         ErrorCode.InstructorInvalidCredentials
@@ -67,6 +71,44 @@ namespace ExaminationSystem.Services
                 "No user found with the provided email or username.",
                 ErrorCode.UserNotFound
             );
+        }
+
+        /// <summary>
+        /// Verifies the password against the stored hash. Accounts created before hashing was
+        /// introduced still hold the plain password; the first successful sign-in upgrades them.
+        /// </summary>
+        private async Task<bool> VerifyStudentPasswordAsync(Student student, string password)
+        {
+            if (_passwordService.Verify(student.PasswordHash, password))
+            {
+                return true;
+            }
+
+            if (student.PasswordHash != password)
+            {
+                return false;
+            }
+
+            student.PasswordHash = _passwordService.Hash(password);
+            await _studentRepository.UpdateAsync(student);
+            return true;
+        }
+
+        private async Task<bool> VerifyInstructorPasswordAsync(Instructor instructor, string password)
+        {
+            if (_passwordService.Verify(instructor.PasswordHash, password))
+            {
+                return true;
+            }
+
+            if (instructor.PasswordHash != password)
+            {
+                return false;
+            }
+
+            instructor.PasswordHash = _passwordService.Hash(password);
+            await _instructorRepository.UpdateAsync(instructor);
+            return true;
         }
 
         #endregion

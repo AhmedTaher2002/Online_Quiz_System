@@ -13,6 +13,20 @@ namespace ExaminationSystem.Controllers
             _mapper = mapper;
         }
 
+        protected bool IsStaff => User.IsInRole("Instructor") || User.IsInRole("Admin");
+
+        protected int? CurrentUserId
+        {
+            get
+            {
+                var value = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+                return int.TryParse(value, out var id) ? id : null;
+            }
+        }
+
+        /// <summary>Staff can read any student; a student can only read his own record.</summary>
+        protected bool CanAccessStudent(int studentId) => IsStaff || CurrentUserId == studentId;
+
         protected ResponseViewModel<TDistination> HandleResult<TSourse, TDistination>(ResponseViewModel<TSourse> result)
         {
             if (!result.IsSuccess)

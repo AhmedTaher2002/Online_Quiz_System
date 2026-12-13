@@ -3,11 +3,13 @@ using ExaminationSystem.DTOs.Auth;
 using ExaminationSystem.Services;
 using ExaminationSystem.ViewModels.Response;
 using ExaminationSystem.ViewModels.User;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ExaminationSystem.Controllers
 {
     [ApiController]
+    [AllowAnonymous]
     [Route("api/auth")]
     public class AuthenticationController : ControllerBase
     {

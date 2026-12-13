@@ -8,12 +8,15 @@ export default function DashboardPage() {
   const { user } = useAuth();
   const isStaff = user?.role === 'Instructor' || user?.role === 'Admin';
 
+  const studentId = user?.id ?? 0;
   const courses = useApi(() => api.courses.list(), []);
-  const exams = useApi(() => api.exams.list(), []);
-  const questions = useApi(() => api.questions.list(), []);
-  const students = useApi(() => api.students.list(), []);
-  const instructors = useApi(() => api.instructors.list(), []);
+  const exams = useApi(() => (isStaff ? api.exams.list() : Promise.resolve([])), [isStaff]);
+  const questions = useApi(() => (isStaff ? api.questions.list() : Promise.resolve([])), [isStaff]);
+  const students = useApi(() => (isStaff ? api.students.list() : Promise.resolve([])), [isStaff]);
+  const myExams = useApi(() => (isStaff ? Promise.resolve([]) : api.students.exams(studentId)), [isStaff, studentId]);
+  const myCourses = useApi(() => (isStaff ? Promise.resolve([]) : api.students.courses(studentId)), [isStaff, studentId]);
 
+  const assigned = (myExams.data ?? []).flatMap((summary) => summary.getAllExamsDTO ?? []);
   const loading = courses.loading || exams.loading || questions.loading;
 
   return (
@@ -31,18 +34,18 @@ export default function DashboardPage() {
         </div>
         <div className="stat">
           <span>Exams</span>
-          <strong>{exams.data?.length ?? 0}</strong>
-          <div className="stat-foot">Quizzes and finals</div>
+          <strong>{isStaff ? exams.data?.length ?? 0 : assigned.length}</strong>
+          <div className="stat-foot">{isStaff ? 'Quizzes and finals' : 'Assigned to you'}</div>
         </div>
         <div className="stat">
-          <span>Questions</span>
-          <strong>{questions.data?.length ?? 0}</strong>
-          <div className="stat-foot">Across all instructors</div>
+          <span>{isStaff ? 'Questions' : 'My courses'}</span>
+          <strong>{isStaff ? questions.data?.length ?? 0 : myCourses.data?.length ?? 0}</strong>
+          <div className="stat-foot">{isStaff ? 'Across all instructors' : 'Courses you attend'}</div>
         </div>
         <div className="stat">
           <span>{isStaff ? 'Students' : 'Instructors'}</span>
-          <strong>{isStaff ? students.data?.length ?? 0 : instructors.data?.length ?? 0}</strong>
-          <div className="stat-foot">{isStaff ? 'Enrolled learners' : 'Teaching staff'}</div>
+          <strong>{isStaff ? students.data?.length ?? 0 : courses.data?.filter((course) => course.instructor).length ?? 0}</strong>
+          <div className="stat-foot">{isStaff ? 'Enrolled learners' : 'Teaching your courses'}</div>
         </div>
       </div>
 
@@ -50,17 +53,17 @@ export default function DashboardPage() {
         <Card>
           <div className="card-header">
             <div>
-              <h2>Latest exams</h2>
-              <p>The five most recent exams in the catalogue.</p>
+              <h2>{isStaff ? 'Latest exams' : 'My exams'}</h2>
+              <p>{isStaff ? 'The five most recent exams in the catalogue.' : 'Exams waiting for you.'}</p>
             </div>
-            <Link to="/exams">Open exams</Link>
+            <Link to={isStaff ? '/exams' : '/my-exams'}>{isStaff ? 'Open exams' : 'Open my exams'}</Link>
           </div>
 
           {loading ? (
             <Spinner />
           ) : (
             <Table
-              rows={(exams.data ?? []).slice(0, 5)}
+              rows={(isStaff ? exams.data ?? [] : assigned).slice(0, 5)}
               rowKey={(exam) => exam.id}
               empty="No exams yet."
               columns={[

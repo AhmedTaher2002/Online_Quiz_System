@@ -20,6 +20,8 @@ namespace ExaminationSystem.Tests.Support
 
         public IMapper Mapper { get; }
 
+        public IPasswordService PasswordService { get; } = new PasswordService();
+
         public TestDatabase()
         {
             _connection = new SqliteConnection("DataSource=:memory:");
@@ -49,7 +51,7 @@ namespace ExaminationSystem.Tests.Support
                 FullName = name,
                 Username = username,
                 Email = $"{username}@example.com",
-                PasswordHash = "Passw0rd!",
+                PasswordHash = PasswordService.Hash("Passw0rd!"),
                 Role = Role.Instructor
             };
 
@@ -65,13 +67,22 @@ namespace ExaminationSystem.Tests.Support
                 FullName = name,
                 Username = username,
                 Email = $"{username}@example.com",
-                PasswordHash = "Passw0rd!",
+                PasswordHash = PasswordService.Hash("Passw0rd!"),
                 Role = Role.Student
             };
 
             Context.Students.Add(student);
             Context.SaveChanges();
             return student;
+        }
+
+        /// <summary>Stores a password as-is, the way accounts created before hashing look.</summary>
+        public void SetStudentPasswordPlainText(int studentId, string password)
+        {
+            var student = Context.Students.AsTracking().Single(candidate => candidate.ID == studentId);
+            student.PasswordHash = password;
+            Context.SaveChanges();
+            Context.ChangeTracker.Clear();
         }
 
         public Course AddCourse(int instructorId, string name = "C# Fundamentals", int hours = 40)

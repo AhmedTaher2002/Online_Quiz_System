@@ -16,7 +16,8 @@ namespace ExaminationSystem.Tests.Services
             return new AuthenticationService(
                 new StudentRepository(database.Context),
                 new InstructorRepository(database.Context),
-                new JwtTokenGenerator(options));
+                new JwtTokenGenerator(options),
+                database.PasswordService);
         }
 
         [Fact]
@@ -70,6 +71,22 @@ namespace ExaminationSystem.Tests.Services
 
             Assert.True(result.IsSuccess);
             Assert.False(string.IsNullOrWhiteSpace(result.Data));
+        }
+
+        [Fact]
+        public async Task Login_upgrades_a_plain_text_password_on_first_sign_in()
+        {
+            using var database = new TestDatabase();
+            var student = database.AddStudent();
+            database.SetStudentPasswordPlainText(student.ID, "legacy-pass");
+            var service = CreateService(database);
+
+            var result = await service.Login(new LoginDTO { EmailOrUsername = "yara.hassan", Password = "legacy-pass" });
+
+            Assert.True(result.IsSuccess);
+            var stored = database.Context.Students.Single(s => s.ID == student.ID);
+            Assert.NotEqual("legacy-pass", stored.PasswordHash);
+            Assert.True(database.PasswordService.Verify(stored.PasswordHash, "legacy-pass"));
         }
 
         [Fact]

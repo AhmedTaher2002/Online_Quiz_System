@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from './auth/AuthContext';
 import Layout from './components/Layout';
+import StaffOnly from './components/StaffOnly';
 import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
 import CoursesPage from './pages/CoursesPage';
@@ -35,14 +36,14 @@ export default function App() {
         <Route path="/" element={<DashboardPage />} />
         <Route path="/courses" element={<CoursesPage />} />
         <Route path="/courses/:id" element={<CourseDetailPage />} />
-        <Route path="/exams" element={<ExamsPage />} />
-        <Route path="/exams/:id" element={<ExamDetailPage />} />
-        <Route path="/questions" element={<QuestionsPage />} />
-        <Route path="/questions/:id" element={<QuestionDetailPage />} />
-        <Route path="/students" element={<StudentsPage />} />
-        <Route path="/students/:id" element={<StudentDetailPage />} />
-        <Route path="/instructors" element={<InstructorsPage />} />
-        <Route path="/instructors/:id" element={<InstructorDetailPage />} />
+        <Route path="/exams" element={<StaffOnly><ExamsPage /></StaffOnly>} />
+        <Route path="/exams/:id" element={<StaffOnly><ExamDetailPage /></StaffOnly>} />
+        <Route path="/questions" element={<StaffOnly><QuestionsPage /></StaffOnly>} />
+        <Route path="/questions/:id" element={<StaffOnly><QuestionDetailPage /></StaffOnly>} />
+        <Route path="/students" element={<StaffOnly><StudentsPage /></StaffOnly>} />
+        <Route path="/students/:id" element={<StaffOnly><StudentDetailPage /></StaffOnly>} />
+        <Route path="/instructors" element={<StaffOnly><InstructorsPage /></StaffOnly>} />
+        <Route path="/instructors/:id" element={<StaffOnly><InstructorDetailPage /></StaffOnly>} />
         <Route path="/my-exams" element={<MyExamsPage />} />
         <Route path="/my-exams/:examId/take" element={<TakeExamPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />

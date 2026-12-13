@@ -27,7 +27,7 @@ export default function CourseDetailPage() {
   const course = useApi(() => api.courses.get(courseId), [courseId]);
   const exams = useApi(() => api.courses.exams(courseId), [courseId]);
   const roster = useApi(() => api.courses.students(courseId), [courseId]);
-  const instructors = useApi(() => api.instructors.list(), []);
+  const instructors = useApi(() => (isStaff ? api.instructors.list() : Promise.resolve([])), [isStaff]);
   const allExams = useApi(() => api.exams.list(), []);
   const students = useApi(() => api.students.list(), []);
 

@@ -15,6 +15,7 @@ using System.Collections.Generic;
 namespace ExaminationSystem.Controllers
 {
     [ApiController]
+    [Authorize]
     [Route("api/[controller]")]
     public class CourseController : BaseController
     {
@@ -47,6 +48,7 @@ namespace ExaminationSystem.Controllers
             return HandleResult<IEnumerable<GetAllCoursesDTO>, IEnumerable<GetAllCoursesViewModel>>(result);
         }
 
+        [Authorize(Roles = "Instructor,Admin")]
         [HttpPost]
         public async Task<ResponseViewModel<bool>> Create([FromBody] CreateCourseDTO dto)
         {
@@ -54,6 +56,7 @@ namespace ExaminationSystem.Controllers
             return HandleResult<bool,bool>(result);
         }
 
+        [Authorize(Roles = "Instructor,Admin")]
         [HttpPut("Update{id}")]
         public async Task<ResponseViewModel<bool>> Update(int id, [FromBody] UpdateCourseDTO dto)
         {
@@ -61,6 +64,7 @@ namespace ExaminationSystem.Controllers
             return HandleResult<bool, bool>(result);
         }
 
+        [Authorize(Roles = "Instructor,Admin")]
         [HttpDelete("{id}")]
         public async Task<ResponseViewModel<bool>> SoftDelete(int id)
         {
@@ -75,6 +79,7 @@ namespace ExaminationSystem.Controllers
             return HandleResult<IEnumerable<StudentCourseDTO>, IEnumerable<StudentCourseViewModel>>(students);
         }
 
+        [Authorize(Roles = "Instructor,Admin")]
         [HttpPost("{courseId}/AssignInstructor/{instructorId}")]
         public async Task<ResponseViewModel<bool>> AssignInstructorToCourse(int courseId, int instructorId)
         {
@@ -82,6 +87,7 @@ namespace ExaminationSystem.Controllers
             return HandleResult<bool, bool>(result);
         }
 
+        [Authorize(Roles = "Instructor,Admin")]
         [HttpPost("{courseId}/AssignExam/{examId}")]
         public async Task<ResponseViewModel<bool>> AssignExamToCourse(int courseId, int examId)
         {

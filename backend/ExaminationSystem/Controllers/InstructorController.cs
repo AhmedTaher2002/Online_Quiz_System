@@ -11,11 +11,13 @@ using ExaminationSystem.ViewModels.Other;
 using ExaminationSystem.ViewModels.Question;
 using ExaminationSystem.ViewModels.Response;
 using ExaminationSystem.ViewModels.Student;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ExaminationSystem.Controllers
 {
     [ApiController]
+    [Authorize(Roles = "Instructor,Admin")]
     [Route("api/[controller]")]
     public class InstructorController : BaseController
     {

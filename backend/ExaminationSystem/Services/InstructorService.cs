@@ -8,6 +8,7 @@ using ExaminationSystem.DTOs.Question;
 using ExaminationSystem.DTOs.Student;
 using ExaminationSystem.Models;
 using ExaminationSystem.Models.Enums;
+using ExaminationSystem.Helper;
 using ExaminationSystem.Repositories;
 using ExaminationSystem.ViewModels.Response;
 using Microsoft.EntityFrameworkCore;
@@ -28,12 +29,14 @@ namespace ExaminationSystem.Services
         private readonly StudentExamRepository _studentExamRepository;
         private readonly CourseRepository _courseRepository;
         private readonly StudentCourseRepository _studentCourseRepository;
+        private readonly IPasswordService _passwordService;
         private readonly IMapper _mapper;
         #endregion
 
         #region Constructor
-        public InstructorService(IMapper mapper, InstructorRepository instructorRepository, ExamRepository examRepository, QuestionRepository questionRepository, ExamQuestionRepository examQuestionRepository, StudentRepository studentRepository, CourseRepository courseRepository, StudentCourseRepository studentCourseRepository, StudentAnswerRepository studentAnswerRepository, StudentExamRepository studentExamRepository)
+        public InstructorService(IMapper mapper, InstructorRepository instructorRepository, ExamRepository examRepository, QuestionRepository questionRepository, ExamQuestionRepository examQuestionRepository, StudentRepository studentRepository, CourseRepository courseRepository, StudentCourseRepository studentCourseRepository, StudentAnswerRepository studentAnswerRepository, StudentExamRepository studentExamRepository, IPasswordService passwordService)
         {
+            _passwordService = passwordService;
             _studentExamRepository = studentExamRepository;
             _mapper = mapper;
             _instructorRepository = instructorRepository;
@@ -87,6 +90,7 @@ namespace ExaminationSystem.Services
         public async Task<ResponseViewModel<bool>> Create(CreateInstructorDTO dto)
         {
             var instructor = _mapper.Map<Instructor>(dto);
+            instructor.PasswordHash = _passwordService.Hash(dto.PasswordHash);
             await _instructorRepository.AddAsync(instructor);
             return new SuccessResponseViewModel<bool>(true);
         }
@@ -112,7 +116,7 @@ namespace ExaminationSystem.Services
             }
 
             if (!string.IsNullOrWhiteSpace(dto.PasswordHash) && dto.PasswordHash != "string")
-                instructor.PasswordHash = dto.PasswordHash;
+                instructor.PasswordHash = _passwordService.Hash(dto.PasswordHash);
 
             instructor.UpdatedDate = DateTime.Now;
             await _instructorRepository.UpdateAsync(instructor);
