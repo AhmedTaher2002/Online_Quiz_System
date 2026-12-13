@@ -13,11 +13,16 @@ namespace ExaminationSystem.Services
 
         private readonly StudentRepository _studentRepository;
         private readonly InstructorRepository _instructorRepository;
+        private readonly ITokenGenerator _tokenGenerator;
 
-        public AuthenticationService(StudentRepository studentRepository, InstructorRepository instructorRepository)
+        public AuthenticationService(
+            StudentRepository studentRepository,
+            InstructorRepository instructorRepository,
+            ITokenGenerator tokenGenerator)
         {
             _studentRepository = studentRepository;
             _instructorRepository = instructorRepository;
+            _tokenGenerator = tokenGenerator;
         }
 
         #endregion
@@ -37,7 +42,7 @@ namespace ExaminationSystem.Services
                 if (student.PasswordHash != dto.Password)
                     return new FailResponseViewModel<string>("Invalid email/username or password for student.",ErrorCode.StudentInvalidCredentials);
 
-                var token = GenerateToken.Generate(student.ID.ToString(), student.FullName, student.Role.ToString());
+                var token = _tokenGenerator.CreateToken(student.ID, student.FullName, student.Role.ToString());
                 return new SuccessResponseViewModel<string>(token);
             }
 
@@ -54,7 +59,7 @@ namespace ExaminationSystem.Services
                         ErrorCode.InstructorInvalidCredentials
                     );
 
-                var token = GenerateToken.Generate(instructor.ID.ToString(), instructor.FullName, "Instructor");
+                var token = _tokenGenerator.CreateToken(instructor.ID, instructor.FullName, "Instructor");
                 return new SuccessResponseViewModel<string>(token);
             }
 

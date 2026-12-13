@@ -6,6 +6,7 @@ using ExaminationSystem.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using System.Security.Cryptography;
 using System.Text;
 
 namespace ExaminationSystem
@@ -32,16 +33,40 @@ namespace ExaminationSystem
             RegisterRepositories(builder.Services);
             RegisterServices(builder.Services);
 
-            var key = Encoding.ASCII.GetBytes(Constants.SecretKey);
+            var jwtOptions = builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>() ?? new JwtOptions();
+            var generatedDevelopmentKey = false;
+
+            if (string.IsNullOrWhiteSpace(jwtOptions.Key))
+            {
+                if (!builder.Environment.IsDevelopment())
+                {
+                    throw new InvalidOperationException(
+                        "The JWT signing key is not configured. Set the JWT__Key environment variable before starting outside development.");
+                }
+
+                // Development convenience only: a random key per process, so no signing key ever lives in the repository.
+                jwtOptions.Key = Convert.ToBase64String(RandomNumberGenerator.GetBytes(48));
+                generatedDevelopmentKey = true;
+            }
+
+            if (Encoding.ASCII.GetByteCount(jwtOptions.Key) < 32)
+            {
+                throw new InvalidOperationException("The JWT signing key must be at least 32 characters long.");
+            }
+
+            builder.Services.AddSingleton(jwtOptions);
+            builder.Services.AddSingleton<ITokenGenerator, JwtTokenGenerator>();
+
+            var signingKey = new SymmetricSecurityKey(Encoding.ASCII.GetBytes(jwtOptions.Key));
             builder.Services
                 .AddAuthentication(options => options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme)
                 .AddJwtBearer(options =>
                 {
                     options.TokenValidationParameters = new TokenValidationParameters
                     {
-                        IssuerSigningKey = new SymmetricSecurityKey(key),
-                        ValidIssuer = "ExaminationSystem_Issuer",
-                        ValidAudience = "Front_ExaminationSystem",
+                        IssuerSigningKey = signingKey,
+                        ValidIssuer = jwtOptions.Issuer,
+                        ValidAudience = jwtOptions.Audience,
                         ValidateIssuer = true,
                         ValidateAudience = true,
                         ValidateLifetime = true,
@@ -52,6 +77,12 @@ namespace ExaminationSystem
             builder.Services.AddAuthorization();
 
             var app = builder.Build();
+
+            if (generatedDevelopmentKey)
+            {
+                app.Logger.LogWarning(
+                    "No JWT signing key is configured. A random development key was generated for this process, so issued tokens expire when the API restarts.");
+            }
 
             if (app.Environment.IsDevelopment())
             {
