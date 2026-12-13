@@ -32,10 +32,10 @@ namespace ExaminationSystem.Repositories
             return res;
         }
 
-        public async Task<StudentExam> GetWithTracking(int studentId, int examId)
+        public async Task<StudentExam?> GetWithTracking(int studentId, int examId)
         {
-            var res =  await _context.StudentExam.AsTracking().Where(se => se.StudentId == studentId && se.ExamId == examId&&!se.IsDeleted).FirstOrDefaultAsync()??throw new Exception ("Student Exam Not Found");
-            return res;
+            return await _context.StudentExam.AsTracking()
+                .FirstOrDefaultAsync(se => se.StudentId == studentId && se.ExamId == examId && !se.IsDeleted);
         }
 
         public IQueryable<StudentExam> Get(Expression<Func<StudentExam, bool>> filter)

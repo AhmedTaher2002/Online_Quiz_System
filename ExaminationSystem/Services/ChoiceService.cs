@@ -83,20 +83,27 @@ namespace ExaminationSystem.Services
         // Update existing choice
         public async Task<ResponseViewModel<bool>> Update(int id, UpdateChoiceDTO dto)
         {
-            if (!UpdateDataValidate(dto))
+            var choice = await _choiceRepository.GetByIDWithTracking(id);
+            if (choice is null)
+                return new FailResponseViewModel<bool>("Choice does not exist", ErrorCode.ChoiceNotFound);
+
+            if (dto is null)
                 return new FailResponseViewModel<bool>("Invalid data for updating choice", ErrorCode.ChoiceNotUpdated);
 
-            var choice = await _choiceRepository.GetByIDWithTracking(id);
+            var questionId = dto.QuestionId != 0 ? dto.QuestionId : choice.QuestionId;
+            if (!_questionRepository.IsExists(questionId))
+                return new FailResponseViewModel<bool>("Invalid data for updating choice", ErrorCode.ChoiceNotUpdated);
 
-            dto = new()
-            {
-                Text = dto.Text == "string" ? choice.Text : dto.Text,
-                IsCorrect = dto.IsCorrect == default ? choice.IsCorrect : dto.IsCorrect,
-                QuestionId = dto.QuestionId == 0 ? choice.QuestionId : dto.QuestionId
-            };
+            var text = string.IsNullOrWhiteSpace(dto.Text) || dto.Text == "string" ? choice.Text : dto.Text;
+            if (_choiceRepository.IsExistsExcept(text, questionId, id))
+                return new FailResponseViewModel<bool>("Invalid data for updating choice", ErrorCode.ChoiceNotUpdated);
 
-            var choiceUpdate = _mapper.Map<Choice>(dto);
-            await _choiceRepository.UpdateAsync(choiceUpdate);
+            choice.Text = text;
+            choice.IsCorrect = dto.IsCorrect;
+            choice.QuestionId = questionId;
+            choice.UpdatedDate = DateTime.Now;
+
+            await _choiceRepository.UpdateAsync(choice);
 
             return new SuccessResponseViewModel<bool>(true);
         }

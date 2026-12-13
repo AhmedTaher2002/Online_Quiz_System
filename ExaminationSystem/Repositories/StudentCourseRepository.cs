@@ -71,8 +71,10 @@ namespace ExaminationSystem.Repositories
 
         public async Task SoftDelete(StudentCourse studentCourse)
         {
-            var res = await GetWithTracking(studentCourse) ?? throw new Exception("StudentCourse Not Found");
-            
+            var res = await GetWithTracking(studentCourse);
+            if (res is null)
+                return;
+
             res.IsDeleted = true;
             _context.StudentCourses.Update(res);
             await _context.SaveChangesAsync();
@@ -80,9 +82,10 @@ namespace ExaminationSystem.Repositories
 
         public async Task HardDelete(StudentCourse studentCourse)
         {
-            var res = await GetWithTracking(studentCourse) ?? throw new Exception("StudentCourse Not Found");
-            res.IsDeleted = true;
-            
+            var res = await GetWithTracking(studentCourse);
+            if (res is null)
+                return;
+
             _context.StudentCourses.Remove(res);
             await _context.SaveChangesAsync();
         }

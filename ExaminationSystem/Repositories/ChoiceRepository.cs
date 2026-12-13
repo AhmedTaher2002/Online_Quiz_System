@@ -18,7 +18,12 @@ namespace ExaminationSystem.Repositories
 
         internal bool IsExists(string text,int questionId)
         {
-            return _context.Choices.Any(c => c.Text ==text && c.QuestionId == questionId);
+            return _context.Choices.Any(c => c.Text ==text && c.QuestionId == questionId && !c.IsDeleted);
+        }
+
+        internal bool IsExistsExcept(string text, int questionId, int choiceId)
+        {
+            return _context.Choices.Any(c => c.Text == text && c.QuestionId == questionId && c.ID != choiceId && !c.IsDeleted);
         }
     }
 }

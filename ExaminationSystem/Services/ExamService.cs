@@ -104,17 +104,29 @@ namespace ExaminationSystem.Services
             if (!_examRepository.IsExists(id))
                 return new FailResponseViewModel<bool>("Exam ID does not exist", ErrorCode.InvalidExamId);
 
-            var existingExam = await _examRepository.GetByIDWithTracking(id);
+            var exam = await _examRepository.GetByIDWithTracking(id);
+            if (exam is null)
+                return new FailResponseViewModel<bool>("Exam ID does not exist", ErrorCode.InvalidExamId);
 
-            dto = new UpdateExamDTO
+            if (!string.IsNullOrWhiteSpace(dto.Title) && dto.Title != "string")
+                exam.Title = dto.Title;
+
+            if (dto.Type != default)
+                exam.Type = dto.Type;
+
+            if (dto.CourseId != 0 && dto.CourseId != exam.CourseId)
             {
-                Title = dto.Title == "string" ? existingExam.Title : dto.Title,
-                Type = dto.Type == default ? existingExam.Type : dto.Type,
-                CourseId = dto.CourseId == 0 ? existingExam.CourseId : dto.CourseId,
-                NumberOfQuestions = dto.NumberOfQuestions == 0 ? existingExam.NumberOfQuestions : dto.NumberOfQuestions
-            };
+                if (!_courseRepository.IsExists(dto.CourseId))
+                    return new FailResponseViewModel<bool>("Course ID does not exist", ErrorCode.InvalidCourseId);
 
-            var exam = _mapper.Map<Exam>(dto);
+                exam.CourseId = dto.CourseId;
+            }
+
+            if (dto.NumberOfQuestions > 0)
+                exam.NumberOfQuestions = dto.NumberOfQuestions;
+
+            exam.UpdatedDate = DateTime.Now;
+
             await _examRepository.UpdateAsync(exam);
 
             return new SuccessResponseViewModel<bool>(true);
@@ -195,11 +207,14 @@ namespace ExaminationSystem.Services
             if (!_studentExamRepository.IsSubmitted(studentId, examId))
                 return new FailResponseViewModel<bool>("Exam not submitted yet", ErrorCode.StudentNotSubmittedExam);
 
+            var studentExam = await _studentExamRepository.GetWithTracking(studentId, examId);
+            if (studentExam is null)
+                return new FailResponseViewModel<bool>("Student not assigned to this exam", ErrorCode.StudentNotAssignedToExam);
+
             int correct = _studentAnswerRepository.CountCorrectAnswers(studentId, examId);
             int total = _studentAnswerRepository.GetAnswersByStudentExam(studentId, examId).Count();
 
-            var studentExam = await _studentExamRepository.GetWithTracking(studentId, examId);
-            studentExam.Score = (decimal)correct / total * 100;
+            studentExam.Score = total == 0 ? 0 : (decimal)correct / total * 100;
             await _studentExamRepository.Update(studentExam);
 
             return new SuccessResponseViewModel<bool>(true);

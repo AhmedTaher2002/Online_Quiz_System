@@ -199,7 +199,7 @@ namespace ExaminationSystem.Services
         public async Task<ResponseViewModel<IEnumerable<GetExamsForStudentDTO>>> GetExamsForStudent(int studentId)
         {
             if (!_studentRepository.IsExists(studentId))
-                throw new Exception("Student not found");
+                return new FailResponseViewModel<IEnumerable<GetExamsForStudentDTO>>("Student not found", ErrorCode.InvalidStudentId);
 
             var exams = _studentExamRepository.Get(se => se.StudentId == studentId)
                                              .Include(se => se.Exam)

@@ -96,20 +96,26 @@ namespace ExaminationSystem.Services
 
         public async Task<ResponseViewModel<bool>> Update(int courseId, UpdateCourseDTO courseDTO)
         {
-            if (!_instructorRepository.IsExists(courseDTO.InstructorId))
+            var course = await _courseRepository.GetByIDWithTracking(courseId);
+            if (course is null)
+                return new FailResponseViewModel<bool>("Course does not exist", ErrorCode.InvalidCourseId);
+
+            var instructorId = courseDTO.InstructorId != 0 ? courseDTO.InstructorId : course.InstructorId;
+            if (!_instructorRepository.IsExists(instructorId))
                 return new FailResponseViewModel<bool>("Instructor ID does not exist", ErrorCode.InvalidInstructorId);
 
-            var currentCourse = await _courseRepository.GetByIDWithTracking(courseId);
+            if (!string.IsNullOrWhiteSpace(courseDTO.Name) && courseDTO.Name != "string")
+                course.Name = courseDTO.Name;
 
-            courseDTO = new()
-            {
-                Name = courseDTO.Name == "string" ? currentCourse.Name : courseDTO.Name,
-                Description = courseDTO.Description == "string" ? currentCourse.Description : courseDTO.Description,
-                Hours = courseDTO.Hours != 0 ? currentCourse.Hours : courseDTO.Hours,
-                InstructorId = courseDTO.InstructorId != 0 ? courseDTO.InstructorId : currentCourse.InstructorId
-            };
+            if (!string.IsNullOrWhiteSpace(courseDTO.Description) && courseDTO.Description != "string")
+                course.Description = courseDTO.Description;
 
-            var course = _mapper.Map<Course>(courseDTO);
+            if (courseDTO.Hours > 0)
+                course.Hours = courseDTO.Hours;
+
+            course.InstructorId = instructorId;
+            course.UpdatedDate = DateTime.Now;
+
             await _courseRepository.UpdateAsync(course);
 
             return new SuccessResponseViewModel<bool>(true);
