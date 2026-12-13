@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="backend/ExaminationSystem/ExaminationSystem.csproj" />
+  <Project Path="backend/ExaminationSystem.Tests/ExaminationSystem.Tests.csproj" />
 </Solution>

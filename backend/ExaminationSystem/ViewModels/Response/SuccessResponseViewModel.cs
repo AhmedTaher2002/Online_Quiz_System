@@ -8,7 +8,7 @@ namespace ExaminationSystem.ViewModels.Response
             Data= data;
             IsError = ErrorCode.NoError;
             IsSuccess = true;
-            Massage = "";
+            Message = "";
         }
     }
 }

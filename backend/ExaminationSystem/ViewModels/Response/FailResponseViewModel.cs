@@ -8,7 +8,7 @@ namespace ExaminationSystem.ViewModels.Response
         {
             IsSuccess = false;
             IsError = errorCode;
-            Massage = message;
+            Message = message;
             Data = default;
         }
     }

@@ -18,7 +18,7 @@ namespace ExaminationSystem.Controllers
             if (!result.IsSuccess)
             {
                 return new FailResponseViewModel<TDistination>(
-                    result.Massage,
+                    result.Message,
                     result.IsError
                 );
             }
