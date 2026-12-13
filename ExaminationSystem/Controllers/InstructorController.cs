@@ -96,7 +96,7 @@ namespace ExaminationSystem.Controllers
             return HandleResult<IEnumerable<GetAllQuestionsDTO>, IEnumerable<GetAllQuestionsViewModel>>(result);
         }
 
-        [HttpGet("student/answers")]
+        [HttpPost("student/answers")]
         public async Task<ResponseViewModel<IEnumerable<GetStudentAnswersViewModel>>> GetStudentAnswers([FromBody] StudentExamViewModel vm)
         {
             var result = await _instructorService.GetStudentAnswers(_mapper.Map<StudentExamDTO>(vm));
@@ -108,6 +108,13 @@ namespace ExaminationSystem.Controllers
         {
             var result = await _instructorService.AssignStudentToCourse(_mapper.Map<StudentCourseDTO>(vm));
             return HandleResult<bool,bool>(result);
+        }
+
+        [HttpPost("assign/exam/student")]
+        public async Task<ResponseViewModel<bool>> AssignStudentToExam([FromBody] StudentExamViewModel vm)
+        {
+            var result = await _instructorService.AssignStudentToExam(_mapper.Map<StudentExamDTO>(vm));
+            return HandleResult<bool, bool>(result);
         }
 
         [HttpPost("assign/exam")]

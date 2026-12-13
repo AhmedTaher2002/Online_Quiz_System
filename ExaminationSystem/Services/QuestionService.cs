@@ -86,18 +86,19 @@ namespace ExaminationSystem.Services
                 return new FailResponseViewModel<bool>("Question ID does not exist.", ErrorCode.InvalidQuestionId);
 
             var question = await _questionRepository.GetByIDWithTracking(id);
-            dto = new UpdateQuestionDTO
-            {
-                QuestionId = question.ID,
-                Text = dto.Text == "string" ? question.Text : dto.Text,
-                Level = dto.Level == default ? question.Level : dto.Level
-            };
+            if (question is null)
+                return new FailResponseViewModel<bool>("Question ID does not exist.", ErrorCode.InvalidQuestionId);
 
-            await _questionRepository.UpdateAsync(_mapper.Map<Question>(dto));
+            if (!string.IsNullOrWhiteSpace(dto.Text) && dto.Text != "string")
+                question.Text = dto.Text;
 
-            return question != null
-                ? new SuccessResponseViewModel<bool>(true)
-                : new FailResponseViewModel<bool>("Failed to update question.", ErrorCode.QuestionNotUpdated);
+            if (dto.Level != default)
+                question.Level = dto.Level;
+
+            question.UpdatedDate = DateTime.Now;
+            await _questionRepository.UpdateAsync(question);
+
+            return new SuccessResponseViewModel<bool>(true);
         }
 
         // Soft delete a question

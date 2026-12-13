@@ -58,7 +58,11 @@ namespace ExaminationSystem.Repositories
 
         public IEnumerable<ExamQuestion> GetQuestionsByExam(int examId)
         {
-            var Questions= _context.ExamQuestions.AsTracking().Where(eq=>eq.ExamId==examId).ToList();
+            var Questions = _context.ExamQuestions
+                .AsTracking()
+                .Include(eq => eq.Question)
+                .Where(eq => eq.ExamId == examId && !eq.IsDeleted)
+                .ToList();
             return Questions;
         }
 

@@ -95,23 +95,36 @@ namespace ExaminationSystem.Services
             if (!_studentRepository.IsExists(studentID))
                 return new FailResponseViewModel<bool>("Student not found", ErrorCode.InvalidStudentId);
 
-            var existingStudent = await _studentRepository.GetByID(studentID).FirstOrDefaultAsync();
-            if (existingStudent == null)
+            var student = await _studentRepository.GetByIDWithTracking(studentID);
+            if (student is null)
                 return new FailResponseViewModel<bool>("Student not found", ErrorCode.InvalidStudentId);
 
-            dto = new UpdateStudentDTO
-            {
-                StudentId = studentID,
-                Name = dto.Name == "string" ? existingStudent.FullName : dto.Name,
-                Username = dto.Username == "string" ? existingStudent.Username : dto.Username,
-            };
+            if (!string.IsNullOrWhiteSpace(dto.Name) && dto.Name != "string")
+                student.FullName = dto.Name;
 
-            var student = _mapper.Map<Student>(dto);
+            if (!string.IsNullOrWhiteSpace(dto.Username) && dto.Username != "string")
+            {
+                if (await _studentRepository.Get(s => s.Username == dto.Username && s.ID != studentID).AnyAsync())
+                    return new FailResponseViewModel<bool>("Username is already taken", ErrorCode.StudentNotUpdated);
+
+                student.Username = dto.Username;
+            }
+
+            if (!string.IsNullOrWhiteSpace(dto.Email) && dto.Email != "string")
+            {
+                if (await _studentRepository.Get(s => s.Email == dto.Email && s.ID != studentID).AnyAsync())
+                    return new FailResponseViewModel<bool>("Email is already taken", ErrorCode.StudentNotUpdated);
+
+                student.Email = dto.Email;
+            }
+
+            if (!string.IsNullOrWhiteSpace(dto.PasswordHash) && dto.PasswordHash != "string")
+                student.PasswordHash = dto.PasswordHash;
+
+            student.UpdatedDate = DateTime.Now;
             await _studentRepository.UpdateAsync(student);
 
-            return (student != null)
-                ? new SuccessResponseViewModel<bool>(true)
-                : new FailResponseViewModel<bool>("Student could not be updated", ErrorCode.StudentNotUpdated);
+            return new SuccessResponseViewModel<bool>(true);
         }
 
         public async Task<ResponseViewModel<bool>> SoftDelete(int studentId)
@@ -201,10 +214,12 @@ namespace ExaminationSystem.Services
             if (!_studentRepository.IsExists(studentId))
                 return new FailResponseViewModel<IEnumerable<GetExamsForStudentDTO>>("Student not found", ErrorCode.InvalidStudentId);
 
-            var exams = _studentExamRepository.Get(se => se.StudentId == studentId)
+            var exams = await _studentExamRepository.Get(se => se.StudentId == studentId && !se.IsDeleted)
                                              .Include(se => se.Exam)
-                                             .Where(se => !se.Exam.IsDeleted);
-            var result = await exams.ProjectTo<GetExamsForStudentDTO>(_mapper.ConfigurationProvider).ToListAsync();
+                                             .Include(se => se.Student)
+                                             .Where(se => !se.Exam.IsDeleted)
+                                             .ToListAsync();
+            var result = _mapper.Map<List<GetExamsForStudentDTO>>(exams);
 
             return new SuccessResponseViewModel<IEnumerable<GetExamsForStudentDTO>>(result);
         }

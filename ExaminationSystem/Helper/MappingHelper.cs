@@ -186,7 +186,46 @@ namespace ExaminationSystem.Helper
                 .ForMember(dest => dest.PasswordHash, opt => opt.MapFrom(src => src.PasswordHash));
             CreateMap<StudentCourseViewModel, StudentCourseDTO>();
             CreateMap<StudentCourseDTO, StudentCourse>();
+            CreateMap<StudentCourse, StudentCourseDTO>();
+            CreateMap<StudentCourseDTO, StudentCourseViewModel>();
             #endregion
+
+            #region Other Profile
+
+            // Request view models -> DTOs used by the services
+            CreateMap<StudentExamViewModel, StudentExamDTO>().ReverseMap();
+            CreateMap<StudentAnswerViewModel, StudentAnswerDTO>().ReverseMap();
+            CreateMap<CourseExamViewModel, CourseExamDTO>().ReverseMap();
+            CreateMap<ExamQuestionViewModel, ExamQuestionDTO>().ReverseMap();
+
+            // DTOs -> entities
+            CreateMap<StudentExamDTO, Models.StudentExam>();
+            CreateMap<StudentAnswerDTO, Models.StudentAnswer>();
+            CreateMap<ExamQuestionDTO, Models.ExamQuestion>();
+
+            // Projections used by the query services
+            CreateMap<ExamQuestion, GetAllQuestionsDTO>()
+                .ForMember(dest => dest.ID, opt => opt.MapFrom(src => src.QuestionId))
+                .ForMember(dest => dest.Text, opt => opt.MapFrom(src => src.Question.Text))
+                .ForMember(dest => dest.Level, opt => opt.MapFrom(src => src.Question.Level));
+
+            CreateMap<StudentExam, GetExamsForStudentDTO>()
+                .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.Student.FullName))
+                .ForMember(dest => dest.StudentId, opt => opt.MapFrom(src => src.StudentId.ToString()))
+                .ForMember(dest => dest.getAllExamsDTO, opt => opt.MapFrom(src => new[] { src.Exam }));
+
+            CreateMap<StudentAnswer, GetStudentAnswersDTO>()
+                .ForMember(dest => dest.Text, opt => opt.MapFrom(src => src.Question.Text))
+                .ForMember(dest => dest.Level, opt => opt.MapFrom(src => src.Question.Level))
+                .ForMember(dest => dest.GetChoiceByIdDTO, opt => opt.MapFrom(src => src.Question.Choices));
+
+            // DTOs -> view models returned by the controllers
+            CreateMap<GetExamsForStudentDTO, GetExamsForStudentViewModel>()
+                .ForMember(dest => dest.studentName, opt => opt.MapFrom(src => src.Name));
+            CreateMap<GetStudentAnswersDTO, GetStudentAnswersViewModel>();
+
+            #endregion
+
             
 
         }

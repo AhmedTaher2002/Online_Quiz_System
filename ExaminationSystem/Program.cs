@@ -8,12 +8,13 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.Security.Cryptography;
 using System.Text;
+using Microsoft.Extensions.Configuration;
 
 namespace ExaminationSystem
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -26,9 +27,33 @@ namespace ExaminationSystem
             var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
                 ?? throw new InvalidOperationException("Connection string 'DefaultConnection' is not configured.");
 
-            builder.Services.AddDbContext<Context>(options => options
-                .UseSqlServer(connectionString)
-                .UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking));
+            var databaseProvider = builder.Configuration["Database:Provider"] ?? "SqlServer";
+            var useSqlite = string.Equals(databaseProvider, "Sqlite", StringComparison.OrdinalIgnoreCase);
+
+            builder.Services.AddDbContext<Context>(options =>
+            {
+                if (useSqlite)
+                {
+                    var databasePath = builder.Configuration["Database:SqlitePath"] ?? "App_Data/examination.db";
+                    var fullPath = Path.GetFullPath(databasePath);
+                    Directory.CreateDirectory(Path.GetDirectoryName(fullPath)!);
+                    options.UseSqlite($"Data Source={fullPath}");
+                }
+                else
+                {
+                    options.UseSqlServer(connectionString);
+                }
+
+                options.UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking);
+            });
+
+            var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
+                ?? new[] { "http://localhost:5173" };
+
+            builder.Services.AddCors(options => options.AddPolicy("frontend", policy => policy
+                .WithOrigins(allowedOrigins)
+                .AllowAnyHeader()
+                .AllowAnyMethod()));
 
             RegisterRepositories(builder.Services);
             RegisterServices(builder.Services);
@@ -90,6 +115,16 @@ namespace ExaminationSystem
                 app.UseSwaggerUI();
             }
 
+            if (useSqlite)
+            {
+                using var scope = app.Services.CreateScope();
+                var context = scope.ServiceProvider.GetRequiredService<Context>();
+                await context.Database.EnsureCreatedAsync();
+                await DevelopmentSeeder.SeedAsync(context);
+            }
+
+            app.UseCors("frontend");
+
             app.UseHttpsRedirection();
 
             app.UseMiddleware<GlobalErrorHandlerMiddleware>();
@@ -100,7 +135,7 @@ namespace ExaminationSystem
 
             app.MapControllers();
 
-            app.Run();
+            await app.RunAsync();
         }
 
         private static void RegisterRepositories(IServiceCollection services)

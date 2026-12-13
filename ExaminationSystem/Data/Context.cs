@@ -119,6 +119,8 @@ namespace ExaminationSystem.Data
 
             modelBuilder.Entity<ExamQuestion>(entity =>
             {
+                // The pair is the identity of this join row; the inherited surrogate ID is not used.
+                entity.Ignore(eq => eq.ID);
                 entity.HasKey(eq => new { eq.ExamId, eq.QuestionId });
                 entity.HasOne(eq => eq.Exam)
                       .WithMany(e => e.ExamQuestions)
@@ -128,6 +130,8 @@ namespace ExaminationSystem.Data
             });
             modelBuilder.Entity<StudentAnswer>(entity =>
             {
+                // The triple is the identity of this join row; the inherited surrogate ID is not used.
+                entity.Ignore(sa => sa.ID);
                 entity.HasKey(sa => new { sa.QuestionId, sa.StudentId, sa.ExamId });
 
                 entity.HasOne(sa => sa.StudentExam)
@@ -148,6 +152,8 @@ namespace ExaminationSystem.Data
             });
             modelBuilder.Entity<StudentCourse>(entity =>
             {
+                // The pair is the identity of this join row; the inherited surrogate ID is not used.
+                entity.Ignore(sc => sc.ID);
                 entity.HasKey(sc => new { sc.StudentId, sc.CourseId });
                 entity.HasOne(sc => sc.Student)
                       .WithMany(s => s.StudentCourses)
@@ -157,6 +163,8 @@ namespace ExaminationSystem.Data
             });
             modelBuilder.Entity<StudentExam>(entity =>
             {
+                // The pair is the identity of this join row; the inherited surrogate ID is not used.
+                entity.Ignore(se => se.ID);
                 entity.HasKey(se => new { se.StudentId, se.ExamId });
                 entity.HasOne(se => se.Student)
                       .WithMany(s => s.StudentExams)
@@ -166,6 +174,8 @@ namespace ExaminationSystem.Data
             });
             modelBuilder.Entity<RoleFeature>(entity =>
             {
+                // The pair is the identity of this join row; the inherited surrogate ID is not used.
+                entity.Ignore(rf => rf.ID);
                 entity.HasKey(rf => new { rf.Role, rf.Feature });
             });
             

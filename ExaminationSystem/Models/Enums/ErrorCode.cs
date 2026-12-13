@@ -22,6 +22,7 @@
         InstructorNotFound = 1200,
         InvalidInstructorId = 1201,
         StudentAlreadyEnrolled = 1202,
+        InstructorNotUpdated = 1203,
         #endregion
 
         #region StudentService (1300-1399)

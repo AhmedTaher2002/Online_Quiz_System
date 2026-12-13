@@ -35,6 +35,7 @@ namespace ExaminationSystem.Repositories
         public async Task<StudentExam?> GetWithTracking(int studentId, int examId)
         {
             return await _context.StudentExam.AsTracking()
+                .Include(se => se.Exam)
                 .FirstOrDefaultAsync(se => se.StudentId == studentId && se.ExamId == examId && !se.IsDeleted);
         }
 

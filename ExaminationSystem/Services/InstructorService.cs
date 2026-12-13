@@ -25,14 +25,16 @@ namespace ExaminationSystem.Services
         private readonly ExamQuestionRepository _examQuestionRepository;
         private readonly StudentAnswerRepository _studentAnswerRepository;
         private readonly StudentRepository _studentRepository;
+        private readonly StudentExamRepository _studentExamRepository;
         private readonly CourseRepository _courseRepository;
         private readonly StudentCourseRepository _studentCourseRepository;
         private readonly IMapper _mapper;
         #endregion
 
         #region Constructor
-        public InstructorService(IMapper mapper, InstructorRepository instructorRepository, ExamRepository examRepository, QuestionRepository questionRepository, ExamQuestionRepository examQuestionRepository, StudentRepository studentRepository, CourseRepository courseRepository, StudentCourseRepository studentCourseRepository, StudentAnswerRepository studentAnswerRepository)
+        public InstructorService(IMapper mapper, InstructorRepository instructorRepository, ExamRepository examRepository, QuestionRepository questionRepository, ExamQuestionRepository examQuestionRepository, StudentRepository studentRepository, CourseRepository courseRepository, StudentCourseRepository studentCourseRepository, StudentAnswerRepository studentAnswerRepository, StudentExamRepository studentExamRepository)
         {
+            _studentExamRepository = studentExamRepository;
             _mapper = mapper;
             _instructorRepository = instructorRepository;
             _examRepository = examRepository;
@@ -94,15 +96,27 @@ namespace ExaminationSystem.Services
             if (!_instructorRepository.IsExists(id))
                 return new FailResponseViewModel<bool>("Instructor ID does not exist", ErrorCode.InvalidInstructorId);
 
-            var instruc = await _instructorRepository.GetByIDWithTracking(id);
-            dto = new()
-            {
-                Name = dto.Name == "string" ? instruc.FullName : dto.Name,
-                Username = dto.Username == "string" ? instruc.Username : dto.Username,
-            };
+            var instructor = await _instructorRepository.GetByIDWithTracking(id);
+            if (instructor is null)
+                return new FailResponseViewModel<bool>("Instructor ID does not exist", ErrorCode.InvalidInstructorId);
 
-            var instructor = _mapper.Map<Instructor>(dto);
+            if (!string.IsNullOrWhiteSpace(dto.Name) && dto.Name != "string")
+                instructor.FullName = dto.Name;
+
+            if (!string.IsNullOrWhiteSpace(dto.Username) && dto.Username != "string")
+            {
+                if (await _instructorRepository.Get(i => i.Username == dto.Username && i.ID != id).AnyAsync())
+                    return new FailResponseViewModel<bool>("Username is already taken", ErrorCode.InstructorNotUpdated);
+
+                instructor.Username = dto.Username;
+            }
+
+            if (!string.IsNullOrWhiteSpace(dto.PasswordHash) && dto.PasswordHash != "string")
+                instructor.PasswordHash = dto.PasswordHash;
+
+            instructor.UpdatedDate = DateTime.Now;
             await _instructorRepository.UpdateAsync(instructor);
+
             return new SuccessResponseViewModel<bool>(true);
         }
 
@@ -132,7 +146,8 @@ namespace ExaminationSystem.Services
             if (!_courseRepository.IsExists(courseId))
                 return new FailResponseViewModel<IEnumerable<GetAllStudentsDTO>>("Course ID does not exist", ErrorCode.InvalidCourseId);
 
-            var student = _studentCourseRepository.GetByStudentCourses(courseId)
+            var student = _studentCourseRepository.Get(null, courseId)
+                                                  .Where(sc => !sc.IsDeleted)
                                                   .Include(sc => sc.Student)
                                                   .Select(sc => sc.Student)
                                                   .AsNoTracking();
@@ -178,8 +193,8 @@ namespace ExaminationSystem.Services
                                                  .Include(a => a.SelectedChoice)
                                                  .AsNoTracking();
 
-            var studentAnswer = await result.ProjectTo<IEnumerable<GetStudentAnswersDTO>>(_mapper.ConfigurationProvider).FirstOrDefaultAsync();
-            return (studentAnswer != null)
+            var studentAnswer = await result.ProjectTo<GetStudentAnswersDTO>(_mapper.ConfigurationProvider).ToListAsync();
+            return studentAnswer.Any()
                 ? new SuccessResponseViewModel<IEnumerable<GetStudentAnswersDTO>>(studentAnswer)
                 : new FailResponseViewModel<IEnumerable<GetStudentAnswersDTO>>("No answers submitted by this student", ErrorCode.StudentNotSubmittedExam);
         }
@@ -194,6 +209,24 @@ namespace ExaminationSystem.Services
                 return new FailResponseViewModel<bool>("Student already assigned to this course", ErrorCode.StudentAlreadyEnrolled);
 
             await _studentCourseRepository.Add(_mapper.Map<StudentCourse>(studentCourseDTO));
+            return new SuccessResponseViewModel<bool>(true);
+        }
+
+        public async Task<ResponseViewModel<bool>> AssignStudentToExam(StudentExamDTO studentExamDTO)
+        {
+            if (!_studentRepository.IsExists(studentExamDTO.StudentId))
+                return new FailResponseViewModel<bool>("Student ID does not exist", ErrorCode.StudentNotFound);
+            if (!_examRepository.IsExists(studentExamDTO.ExamId))
+                return new FailResponseViewModel<bool>("Exam ID does not exist", ErrorCode.InvalidExamId);
+            if (_studentExamRepository.IsAssigned(studentExamDTO.StudentId, studentExamDTO.ExamId))
+                return new FailResponseViewModel<bool>("Student already assigned to this exam", ErrorCode.StudentNotAssignedToExam);
+
+            await _studentExamRepository.Add(new StudentExam
+            {
+                StudentId = studentExamDTO.StudentId,
+                ExamId = studentExamDTO.ExamId
+            });
+
             return new SuccessResponseViewModel<bool>(true);
         }
 

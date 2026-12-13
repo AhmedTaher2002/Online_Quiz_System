@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ExaminationSystem.Models
@@ -14,6 +14,5 @@ namespace ExaminationSystem.Models
 
         public int QuestionId { get; set; }
         public Question Question { get; set; } = null!;
-        public StudentAnswer StudentAnswer { get; set; } = null!;
     }
 } 

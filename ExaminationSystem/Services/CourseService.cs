@@ -220,7 +220,7 @@ namespace ExaminationSystem.Services
             if (courseHours.HasValue)
                 predicate = predicate.And(c => c.Hours >= courseHours);
             if (!string.IsNullOrEmpty(courseName))
-                predicate = predicate.And(c => c.Name == courseName);
+                predicate = predicate.And(c => c.Name.Contains(courseName));
 
             return predicate;
         }
