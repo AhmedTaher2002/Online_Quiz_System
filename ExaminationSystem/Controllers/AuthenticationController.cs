@@ -14,9 +14,9 @@ namespace ExaminationSystem.Controllers
         private readonly AuthenticationService _authenticationService;
         private readonly IMapper _mapper;
 
-        public AuthenticationController(IMapper mapper)
+        public AuthenticationController(IMapper mapper, AuthenticationService authenticationService)
         {
-            _authenticationService = new AuthenticationService();
+            _authenticationService = authenticationService;
             _mapper = mapper;
         }
 

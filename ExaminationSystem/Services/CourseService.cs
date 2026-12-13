@@ -26,13 +26,13 @@ namespace ExaminationSystem.Services
         #endregion
 
         #region Constructor
-        public CourseService(IMapper mapper)
+        public CourseService(IMapper mapper, CourseRepository courseRepository, ExamRepository examRepository, InstructorRepository instructorRepository, StudentCourseRepository studentCourseRepository)
         {
-            _courseRepository = new CourseRepository();
-            _examRepository = new ExamRepository();
-            _instructorRepository = new InstructorRepository();
-            _studentCourseRepository = new StudentCourseRepository();
             _mapper = mapper;
+            _courseRepository = courseRepository;
+            _examRepository = examRepository;
+            _instructorRepository = instructorRepository;
+            _studentCourseRepository = studentCourseRepository;
         }
         #endregion
 

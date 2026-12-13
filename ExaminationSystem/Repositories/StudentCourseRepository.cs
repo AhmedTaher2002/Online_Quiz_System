@@ -8,10 +8,10 @@ namespace ExaminationSystem.Repositories
     public class StudentCourseRepository
     {
         private readonly Context _context;
-        public StudentCourseRepository() 
-        { 
-            
-            _context = new Context();
+
+        public StudentCourseRepository(Context context)
+        {
+            _context = context;
         }
         public IQueryable<StudentCourse> GetAll()
         {
@@ -21,7 +21,7 @@ namespace ExaminationSystem.Repositories
 
         public async Task<StudentCourse?> GetbyID(int studentId, int courseId) 
         { 
-            var res = await _context.StudentCourses.AsNoTracking().FirstOrDefaultAsync(sc => sc.StudentId == studentId && sc.CourseId == courseId&&sc.IsDeleted);
+            var res = await _context.StudentCourses.AsNoTracking().FirstOrDefaultAsync(sc => sc.StudentId == studentId && sc.CourseId == courseId && !sc.IsDeleted);
             return res;
         }
 
@@ -33,7 +33,7 @@ namespace ExaminationSystem.Repositories
 
         public async Task<StudentCourse?> GetWithTracking(StudentCourse studentCourse)
         {
-            var res = await _context.StudentCourses.AsTracking().FirstOrDefaultAsync(sc => sc.StudentId== studentCourse.StudentId && sc.CourseId==studentCourse.StudentId&& !sc.IsDeleted);
+            var res = await _context.StudentCourses.AsTracking().FirstOrDefaultAsync(sc => sc.StudentId== studentCourse.StudentId && sc.CourseId == studentCourse.CourseId&& !sc.IsDeleted);
             return res;
         }
 
@@ -63,21 +63,10 @@ namespace ExaminationSystem.Repositories
             await _context.SaveChangesAsync();
         }
 
-        public async Task Update( StudentCourse StudentCourse)
+        public async Task Update(StudentCourse studentCourse)
         {
-
-            if (!StudentCourse.IsDeleted)
-            {
-                await _context.SaveChangesAsync();
-            }
-            var studentCourse = new StudentCourse
-            {
-                StudentId = StudentCourse.StudentId,
-                CourseId = StudentCourse.CourseId
-            };
             _context.StudentCourses.Update(studentCourse);
             await _context.SaveChangesAsync();
-
         }
 
         public async Task SoftDelete(StudentCourse studentCourse)

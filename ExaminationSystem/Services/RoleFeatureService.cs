@@ -12,10 +12,10 @@ namespace ExaminationSystem.Services
         public RoleFeatureRepository _roleFeatureRepository;
         public Context _context;
 
-        public RoleFeatureService()
+        public RoleFeatureService(RoleFeatureRepository roleFeatureRepository, Context context)
         {
-            _roleFeatureRepository = new RoleFeatureRepository();
-            _context = new Context();
+            _roleFeatureRepository = roleFeatureRepository;
+            _context = context;
         }
 
         #endregion

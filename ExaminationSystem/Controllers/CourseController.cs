@@ -20,9 +20,9 @@ namespace ExaminationSystem.Controllers
     {
         private readonly CourseService _courseService;
 
-        public CourseController(IMapper mapper):base(mapper)
+        public CourseController(IMapper mapper, CourseService courseService) :base(mapper)
         {
-            _courseService = new CourseService(mapper);
+            _courseService = courseService;
         }
 
         [HttpGet("Courses")]

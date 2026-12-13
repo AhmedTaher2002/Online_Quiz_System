@@ -19,9 +19,9 @@ namespace ExaminationSystem.Controllers
     {
         private readonly StudentService _studentService;
 
-        public StudentController(IMapper mapper): base(mapper)
+        public StudentController(IMapper mapper, StudentService studentService) : base(mapper)
         {
-            _studentService = new StudentService(mapper);
+            _studentService = studentService;
         }
 
         [HttpGet]

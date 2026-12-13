@@ -5,10 +5,8 @@ namespace ExaminationSystem.Repositories
 {
     public class InstructorRepository:GeneralRepository<Instructor>
     {
-        private readonly Context _context;
-        public InstructorRepository() 
-        { 
-            _context = new Context();
+        public InstructorRepository(Context context) : base(context)
+        {
         }
     }
 }

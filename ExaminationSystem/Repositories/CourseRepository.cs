@@ -6,10 +6,8 @@ namespace ExaminationSystem.Repositories
 {
     public class CourseRepository : GeneralRepository<Course>
     {
-        private readonly Context _context;
-        public CourseRepository()
+        public CourseRepository(Context context) : base(context)
         {
-            _context = new Context();
         }
         public Task<bool> IsExist(string courseName)
         {

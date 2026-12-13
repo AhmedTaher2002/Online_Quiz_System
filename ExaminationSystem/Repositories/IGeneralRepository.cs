@@ -1,20 +1,35 @@
-﻿using System.Linq.Expressions;
+using ExaminationSystem.Models;
+using System.Linq.Expressions;
 
 namespace ExaminationSystem.Repositories
 {
-    public interface IGeneralRepository
+    /// <summary>
+    /// The persistence operations every soft-deletable entity supports.
+    /// </summary>
+    public interface IGeneralRepository<T> where T : BaseModel
     {
-        IQueryable<T> GetAll<T>() where T : class;
-        Task<T> GetByID<T>(int id) where T : class;
-        IQueryable<T> Get<T>(Expression<Func<T, bool>> expression) where T : class;
-        Task<T> GetByIDWithTracking<T>(int id) where T : class;
-        Task Add<T>(T entity) where T : class;
-        Task Update<T>(T entity) where T : class;
-        Task Delete<T>(int id) where T : class;
-        void UpdateInclude<T>(T entity, params string[] modifiedParams) where T : class;
-        public Task<T> GetAllSoftDeleted<T>() where T : class;
-        public Task<T> ReturnSoftDeletedObject<T>(int id) where T : class;
-        public Task<T> GetSoftDeletedObject<T>(int id) where T : class;
-        public bool IsExist(int id);
+        IQueryable<T> GetAll();
+
+        IQueryable<T> GetByID(int id);
+
+        IQueryable<T> Get(Expression<Func<T, bool>> expression);
+
+        Task<T?> GetByIDWithTracking(int id);
+
+        Task AddAsync(T entity);
+
+        Task UpdateAsync(T entity);
+
+        Task SoftDeleteAsync(int id);
+
+        Task HardDeleteAsync(int id);
+
+        Task<List<T>> GetAllSoftDeleted();
+
+        Task<T?> ReturnSoftDeletedObject(int id);
+
+        Task<T?> GetSoftDeletedObject(int id);
+
+        bool IsExists(int id);
     }
 }

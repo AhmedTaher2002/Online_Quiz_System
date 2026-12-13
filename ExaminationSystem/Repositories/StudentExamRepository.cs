@@ -11,11 +11,12 @@ namespace ExaminationSystem.Repositories
 {
     public class StudentExamRepository 
     {
+
         private readonly Context _context;
 
-        public StudentExamRepository()
+        public StudentExamRepository(Context context)
         {
-            _context = new Context();
+            _context = context;
         }
 
         
@@ -82,7 +83,7 @@ namespace ExaminationSystem.Repositories
         public bool HasFinalExam(int studentId)
         {
             var res= _context.StudentExam.Include(se => se.Exam)
-                .Any(se => se.StudentId == studentId && se.Exam.Type == Models.Enums.ExamType.Final);
+                .Any(se => se.StudentId == studentId && se.Exam.Type == Models.Enums.ExamType.Final && !se.IsDeleted);
             return res;
         }
 
@@ -94,7 +95,7 @@ namespace ExaminationSystem.Repositories
 
         internal bool IsAssigned(int studentID,int examId)
         {
-            var res= _context.StudentExam.AsNoTracking().Any(se=>se.StudentId==studentID&&se.ExamId==examId);
+            var res= _context.StudentExam.AsNoTracking().Any(se=>se.StudentId==studentID&&se.ExamId==examId&&!se.IsDeleted);
             return res;
         }
         

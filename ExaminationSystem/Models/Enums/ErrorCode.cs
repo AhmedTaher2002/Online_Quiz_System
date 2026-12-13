@@ -2,6 +2,8 @@
 {
     public enum ErrorCode
     {
+        NoError = 0,
+
         #region AuthenticationService (1000-1099)
         InvalidStudentEmail = 1000,
         InvalidPassword = 1001,

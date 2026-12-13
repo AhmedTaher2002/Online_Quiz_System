@@ -5,10 +5,8 @@ namespace ExaminationSystem.Repositories
 {
     public class StudentRepository:GeneralRepository<Student>
     {
-        private readonly Context _context;
-        public StudentRepository()
+        public StudentRepository(Context context) : base(context)
         {
-            _context = new Context();
         }
 
         internal bool IsExists(string email)

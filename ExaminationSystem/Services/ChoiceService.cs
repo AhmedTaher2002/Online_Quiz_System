@@ -18,11 +18,11 @@ namespace ExaminationSystem.Services
         #endregion
 
         #region Constructor
-        public ChoiceService(IMapper mapper)
+        public ChoiceService(IMapper mapper, ChoiceRepository choiceRepository, QuestionRepository questionRepository)
         {
-            _choiceRepository = new ChoiceRepository();
-            _questionRepository = new QuestionRepository();
             _mapper = mapper;
+            _choiceRepository = choiceRepository;
+            _questionRepository = questionRepository;
         }
         #endregion
 

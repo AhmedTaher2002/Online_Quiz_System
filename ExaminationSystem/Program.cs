@@ -1,6 +1,12 @@
 using ExaminationSystem.Data;
-using System.Text;
+using ExaminationSystem.Filters;
+using ExaminationSystem.Helper;
+using ExaminationSystem.Repositories;
+using ExaminationSystem.Services;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
 
 namespace ExaminationSystem
 {
@@ -8,30 +14,34 @@ namespace ExaminationSystem
     {
         public static void Main(string[] args)
         {
-
-
-        var builder = WebApplication.CreateBuilder(args);
+            var builder = WebApplication.CreateBuilder(args);
 
             builder.Services.AddControllers();
-            // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
 
-            builder.Services.AddAutoMapper(typeof(ExaminationSystem.Helper.MappingHelper).Assembly);
-            //builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
-            builder.Services.AddScoped<ExaminationSystem.Filters.GlobalErrorHandlerMiddleware>();
-            builder.Services.AddScoped<ExaminationSystem.Filters.TransactionMiddleware>();
+            builder.Services.AddAutoMapper(typeof(MappingHelper).Assembly);
+
+            var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+                ?? throw new InvalidOperationException("Connection string 'DefaultConnection' is not configured.");
+
+            builder.Services.AddDbContext<Context>(options => options
+                .UseSqlServer(connectionString)
+                .UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking));
+
+            RegisterRepositories(builder.Services);
+            RegisterServices(builder.Services);
 
             var key = Encoding.ASCII.GetBytes(Constants.SecretKey);
-            builder.Services.AddAuthentication(opt=>opt.DefaultAuthenticateScheme =Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerDefaults.AuthenticationScheme)
+            builder.Services
+                .AddAuthentication(options => options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme)
                 .AddJwtBearer(options =>
                 {
-                    options.TokenValidationParameters = new Microsoft.IdentityModel.Tokens.TokenValidationParameters
+                    options.TokenValidationParameters = new TokenValidationParameters
                     {
-                        IssuerSigningKey = new Microsoft.IdentityModel.Tokens.SymmetricSecurityKey(key),
+                        IssuerSigningKey = new SymmetricSecurityKey(key),
                         ValidIssuer = "ExaminationSystem_Issuer",
                         ValidAudience = "Front_ExaminationSystem",
-
                         ValidateIssuer = true,
                         ValidateAudience = true,
                         ValidateLifetime = true,
@@ -41,20 +51,8 @@ namespace ExaminationSystem
 
             builder.Services.AddAuthorization();
 
-            var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-                ?? @"Data Source=(localdb)\MSSQLLocalDB;Initial Catalog=ExaminationDB;Integrated Security=True;TrustServerCertificate=True";
+            var app = builder.Build();
 
-            builder.Services.AddDbContext<ExaminationSystem.Data.Context>(options =>
-                options.UseSqlServer(connectionString)
-                       .UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking)
-                       .EnableSensitiveDataLogging(true)
-            );
-
-            var app = builder.Build();      
-
-            app.UseAuthentication();
-            app.UseAuthorization(); 
-            // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
             {
                 app.UseSwagger();
@@ -63,13 +61,47 @@ namespace ExaminationSystem
 
             app.UseHttpsRedirection();
 
-            app.UseMiddleware<ExaminationSystem.Filters.GlobalErrorHandlerMiddleware>();
-            app.UseMiddleware<ExaminationSystem.Filters.TransactionMiddleware>();
-            
+            app.UseMiddleware<GlobalErrorHandlerMiddleware>();
+            app.UseMiddleware<TransactionMiddleware>();
+
+            app.UseAuthentication();
             app.UseAuthorization();
+
             app.MapControllers();
 
             app.Run();
+        }
+
+        private static void RegisterRepositories(IServiceCollection services)
+        {
+            services.AddScoped(typeof(IGeneralRepository<>), typeof(GeneralRepository<>));
+
+            services.AddScoped<ChoiceRepository>();
+            services.AddScoped<CourseRepository>();
+            services.AddScoped<ExamRepository>();
+            services.AddScoped<ExamQuestionRepository>();
+            services.AddScoped<InstructorRepository>();
+            services.AddScoped<QuestionRepository>();
+            services.AddScoped<RoleFeatureRepository>();
+            services.AddScoped<StudentAnswerRepository>();
+            services.AddScoped<StudentCourseRepository>();
+            services.AddScoped<StudentExamRepository>();
+            services.AddScoped<StudentRepository>();
+        }
+
+        private static void RegisterServices(IServiceCollection services)
+        {
+            services.AddScoped<AuthenticationService>();
+            services.AddScoped<ChoiceService>();
+            services.AddScoped<CourseService>();
+            services.AddScoped<ExamService>();
+            services.AddScoped<InstructorService>();
+            services.AddScoped<QuestionService>();
+            services.AddScoped<RoleFeatureService>();
+            services.AddScoped<StudentService>();
+
+            services.AddScoped<GlobalErrorHandlerMiddleware>();
+            services.AddScoped<TransactionMiddleware>();
         }
     }
 }

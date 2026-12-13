@@ -13,9 +13,9 @@ namespace ExaminationSystem.Controllers
     {
         private readonly ChoiceService _choiceService;
 
-        public ChoiceController(IMapper mapper):base(mapper)
+        public ChoiceController(IMapper mapper, ChoiceService choiceService) :base(mapper)
         {
-            _choiceService = new ChoiceService(mapper);
+            _choiceService = choiceService;
         }
 
         [HttpGet]

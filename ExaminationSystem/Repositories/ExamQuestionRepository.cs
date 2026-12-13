@@ -6,11 +6,12 @@ namespace ExaminationSystem.Repositories
 {
     public class ExamQuestionRepository
     {
+
         private readonly Context _context;
 
-        public ExamQuestionRepository()
+        public ExamQuestionRepository(Context context)
         {
-            _context = new Context();
+            _context = context;
         }
 
         public async Task<ExamQuestion?> Get(int examId, int quetionId)

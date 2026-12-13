@@ -14,10 +14,10 @@ namespace ExaminationSystem.Services
         private readonly StudentRepository _studentRepository;
         private readonly InstructorRepository _instructorRepository;
 
-        public AuthenticationService()
+        public AuthenticationService(StudentRepository studentRepository, InstructorRepository instructorRepository)
         {
-            _studentRepository = new StudentRepository();
-            _instructorRepository = new InstructorRepository();
+            _studentRepository = studentRepository;
+            _instructorRepository = instructorRepository;
         }
 
         #endregion

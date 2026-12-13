@@ -31,17 +31,17 @@ namespace ExaminationSystem.Services
         #endregion
 
         #region Constructor
-        public InstructorService(IMapper mapper)
+        public InstructorService(IMapper mapper, InstructorRepository instructorRepository, ExamRepository examRepository, QuestionRepository questionRepository, ExamQuestionRepository examQuestionRepository, StudentRepository studentRepository, CourseRepository courseRepository, StudentCourseRepository studentCourseRepository, StudentAnswerRepository studentAnswerRepository)
         {
-            _instructorRepository = new InstructorRepository();
-            _examRepository = new ExamRepository();
-            _questionRepository = new QuestionRepository();
-            _examQuestionRepository = new ExamQuestionRepository();
-            _studentRepository = new StudentRepository();
-            _courseRepository = new CourseRepository();
-            _studentCourseRepository = new StudentCourseRepository();
-            _studentAnswerRepository = new StudentAnswerRepository();
             _mapper = mapper;
+            _instructorRepository = instructorRepository;
+            _examRepository = examRepository;
+            _questionRepository = questionRepository;
+            _examQuestionRepository = examQuestionRepository;
+            _studentRepository = studentRepository;
+            _courseRepository = courseRepository;
+            _studentCourseRepository = studentCourseRepository;
+            _studentAnswerRepository = studentAnswerRepository;
         }
         #endregion
 

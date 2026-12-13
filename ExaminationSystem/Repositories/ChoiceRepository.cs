@@ -7,10 +7,8 @@ namespace ExaminationSystem.Repositories
 {
     public class ChoiceRepository:GeneralRepository<Choice>
     {
-        private readonly Context _context;
-        public ChoiceRepository()
+        public ChoiceRepository(Context context) : base(context)
         {
-            _context = new Context();
         }
 
         internal async Task<bool> IsChoiceBelongsToQuestion(int choiceId, int questionId)

@@ -6,11 +6,12 @@ namespace ExaminationSystem.Repositories
 {
     public class StudentAnswerRepository
     {
+
         private readonly Context _context;
 
-        public StudentAnswerRepository()
+        public StudentAnswerRepository(Context context)
         {
-            _context = new Context();
+            _context = context;
         }
 
         public IQueryable<StudentAnswer> GetAll()

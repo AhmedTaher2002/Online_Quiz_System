@@ -6,11 +6,12 @@ namespace ExaminationSystem.Repositories
 {
     public class RoleFeatureRepository
     {
+
         private readonly Context _context;
 
-        public RoleFeatureRepository()
+        public RoleFeatureRepository(Context context)
         {
-            _context = new Context();
+            _context = context;
         }
 
         public async Task AddAsync(Role role, Feature feature)

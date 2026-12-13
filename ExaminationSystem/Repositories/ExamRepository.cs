@@ -6,10 +6,8 @@ namespace ExaminationSystem.Repositories
 {
     public class ExamRepository : GeneralRepository<Exam>
     {
-        private readonly Context _context;
-        public ExamRepository()
+        public ExamRepository(Context context) : base(context)
         {
-            _context = new Context();
         }
 
         public IQueryable<Exam> GetExamsByCourse(int courseId)

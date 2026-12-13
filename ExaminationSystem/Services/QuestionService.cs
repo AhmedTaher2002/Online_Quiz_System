@@ -20,11 +20,11 @@ namespace ExaminationSystem.Services
         private readonly InstructorRepository _instructorRepository;
         private readonly IMapper _mapper;
 
-        public QuestionService(IMapper mapper)
+        public QuestionService(IMapper mapper, QuestionRepository questionRepository, InstructorRepository instructorRepository)
         {
-            _questionRepository = new QuestionRepository();
-            _instructorRepository = new InstructorRepository();
             _mapper = mapper;
+            _questionRepository = questionRepository;
+            _instructorRepository = instructorRepository;
         }
 
         #endregion
