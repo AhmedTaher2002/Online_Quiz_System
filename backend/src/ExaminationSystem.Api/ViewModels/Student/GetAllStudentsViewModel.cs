@@ -1,0 +1,10 @@
+namespace ExaminationSystem.Api.ViewModels.Student
+{
+    public class GetAllStudentsViewModel
+    {
+        public int ID { get; set; }
+        public string Name { get; set; } = null!;
+        public string Username { get; set; } = null!;
+        public string Email { get; set; } = null!;
+    }
+}

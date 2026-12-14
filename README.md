@@ -50,11 +50,11 @@ accounts before this ever runs anywhere public.
 ### Backend
 
 ```bash
-cd backend/ExaminationSystem
+cd backend/src/ExaminationSystem.Api
 dotnet run
 ```
 
-In `Development` the API uses a local SQLite file (`backend/ExaminationSystem/App_Data/examination.db`),
+In `Development` the API uses a local SQLite file (`backend/src/ExaminationSystem.Api/App_Data/examination.db`),
 creates the schema on start and seeds demo data, so nothing else is needed. It listens on
 `http://localhost:5196` and serves Swagger at `/swagger`.
 
@@ -75,11 +75,11 @@ Point it at another API with `VITE_API_URL` (absolute URL) or `VITE_API_PROXY` (
 ### Tests
 
 ```bash
-cd backend/ExaminationSystem.Tests
+cd backend
 dotnet test
 ```
 
-47 tests run against a real SQLite database, so the EF queries and the mapping run for real.
+49 tests run against a real SQLite database, so the EF queries and the mapping run for real.
 
 ## Configuration
 
@@ -103,7 +103,7 @@ Every response uses the same envelope:
 { "data": ..., "isSuccess": true, "isError": 0, "message": "" }
 ```
 
-`isError` carries a domain error code (`Models/Enums/ErrorCode.cs`) and `message` explains it.
+`isError` carries a domain error code (`backend/src/ExaminationSystem.Domain/Enums/ErrorCode.cs`) and `message` explains it.
 A "nothing found" result is `isSuccess: false` with a not-found code, which the frontend renders
 as an empty list.
 
@@ -119,17 +119,20 @@ as an empty list.
 
 ## Backend structure
 
+Four projects, one direction of dependency: `Api` and `Infrastructure` depend on `Application`,
+and `Application` depends on `Domain`. Nothing points back the other way. Controllers depend on
+service interfaces, services on repository interfaces, and only `Program.cs` knows which
+implementation each interface gets.
+
 ```
-backend/ExaminationSystem/
-  Controllers/     HTTP endpoints, one per resource; thin, they delegate to services
-  Services/        Use cases, validation and the response envelope
-  Repositories/    EF Core queries, one per aggregate, over a shared DbContext
-  Models/          Entities and domain enums
-  DTOs/            Service-level contracts
-  ViewModels/      Request and response shapes exposed by the API
-  Data/            DbContext, development seeder
-  Filters/         Error handler and the per-request transaction
-  Helper/          AutoMapper profile, JWT options and token generator
+backend/src/ExaminationSystem.Domain/          Entities and enums, no dependencies
+backend/src/ExaminationSystem.Application/     Use cases, DTOs, the response envelope,
+                                               repository and service interfaces, AutoMapper profile input
+backend/src/ExaminationSystem.Infrastructure/  DbContext, migrations, repositories, password hashing,
+                                               token generation, development seeder
+backend/src/ExaminationSystem.Api/             Controllers, view models, mapping profile, middleware,
+                                               Program.cs (the composition root)
+backend/tests/ExaminationSystem.Tests/         Tests against a real SQLite database
 ```
 
 Dependencies point one way: controller -> service -> repository -> `DbContext`. Everything is

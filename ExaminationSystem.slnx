@@ -1,4 +1,7 @@
 <Solution>
-  <Project Path="backend/ExaminationSystem/ExaminationSystem.csproj" />
-  <Project Path="backend/ExaminationSystem.Tests/ExaminationSystem.Tests.csproj" />
+  <Project Path="backend/src/ExaminationSystem.Api/ExaminationSystem.Api.csproj" />
+  <Project Path="backend/src/ExaminationSystem.Application/ExaminationSystem.Application.csproj" />
+  <Project Path="backend/src/ExaminationSystem.Domain/ExaminationSystem.Domain.csproj" />
+  <Project Path="backend/src/ExaminationSystem.Infrastructure/ExaminationSystem.Infrastructure.csproj" />
+  <Project Path="backend/tests/ExaminationSystem.Tests/ExaminationSystem.Tests.csproj" />
 </Solution>
