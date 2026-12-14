@@ -139,6 +139,32 @@ Dependencies point one way: controller -> service -> repository -> `DbContext`. 
 resolved through the DI container, so a service can be tested with a database of its own and the
 request transaction actually spans the repositories that write.
 
+## Known advisories
+
+`AutoMapper` stays on **14.0.0**, which `dotnet list package --vulnerable` reports as carrying three
+high-severity advisories. They are known, and staying is a decision, not an oversight.
+
+| Advisory | CVE | What it is | Fixed in |
+| --- | --- | --- | --- |
+| GHSA-rvv3-g6hj-g44x | CVE-2026-32933 | Denial of service: uncontrolled recursion when mapping deeply nested object graphs | 15.1.1 / 16.1.1 |
+| GHSA-gpwp-5797-mjff | CVE-2026-128081 | The same recursion, through mapping paths that bypass `MaxDepth` | 15.1.4 / 16.3.0 |
+| GHSA-6vhm-j9h7-f9gh | CVE-2026-128082 | The same recursion, through constructor parameters | 15.1.4 / 16.3.0 |
+
+Why this stays on 14.0.0:
+
+- **The graphs are shallow.** A course maps to its instructor, an exam to its questions to their
+  choices, a student exam to its answers. No request can drive the recursion those advisories
+  describe, so the exposure here is theoretical.
+- **The fixed versions are a licensing change, not a version bump.** From 15.0.0 AutoMapper ships
+  under RPL-1.5, or a paid commercial licence from Lucky Penny Software, instead of MIT. Adopting
+  one is a decision for the project owner, not a routine upgrade.
+- **Dropping it is not small.** Removing AutoMapper means hand-writing 69 mappings and 27 query
+  projections, and the mapping layer is what the response shape depends on.
+
+If the project ever moves to a licence or an audience where this matters, the order to do it in is
+the API layer first, then one service at a time, diffing the endpoints' responses against the
+previous build at each step.
+
 ## Frontend structure
 
 ```
@@ -155,5 +181,5 @@ frontend/src/
   `[Authorize]` yet, so any caller can read the API. Adding role rules is the next security step and
   changes who can call what, so it is left as an explicit decision.
 - Migrations still target SQL Server; the SQLite path exists for development and tests only.
-- Passwords are stored and compared as plain text, as in the original project. Hashing them is a
-  behavioural change for existing accounts and is left for a separate step.
+- Passwords are hashed with ASP.NET Core Identity's PBKDF2 hasher. Accounts that predate hashing
+  still compare as plain text once and are re-hashed on the next successful sign-in.
